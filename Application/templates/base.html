@@ -1,0 +1,79 @@
+<!-- templates/base.html -->
+<!DOCTYPE html> {# Déclaration du type de document HTML5. #}
+<html lang="fr"> {# Définit la langue du document comme français. #}
+<head>
+    <meta charset="UTF-8"> {# Définit l'encodage des caractères en UTF-8 pour une compatibilité maximale. #}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> {# Configure le viewport pour un design responsive, s'adaptant à la largeur de l'appareil. #}
+    <title>{% block title %}CinéVerdict{% endblock %}</title> {# Titre de la page. Le bloc 'title' peut être surchargé par les templates enfants. Valeur par défaut "CinéVerdict". #}
+    
+    {# Liens vers les feuilles de style CSS externes. #}
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet"> {# Framework CSS Bootstrap pour la mise en page et les composants. #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"> {# Bibliothèque d'icônes Bootstrap Icons. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> {# Fichier CSS principal du site, géré statiquement par Flask. #}
+    
+    {# Les styles spécifiques à la page sont maintenant dans style.css ou des fichiers dédiés #}
+    {# Note: Indique une potentielle refonte de la gestion des styles CSS. #}
+    <style> {# Styles CSS inline pour les éléments de base de la page (body, navbar, conteneur de contenu). #}
+        /* Styles globaux pour le corps de la page. */
+        body {
+            background-color: #121829; /* Couleur de fond principale (sombre). Peut utiliser une variable CSS (--body-bg). */
+            color: white; /* Couleur de texte par défaut (blanche). */
+            padding-top: 72px; /* IMPORTANT: Ajoute un espacement en haut du corps pour éviter que le contenu ne soit caché par la barre de navigation fixe. Doit correspondre à la hauteur de .main-navbar. */
+            font-family: 'Arial', sans-serif; /* Police de caractères par défaut. Peut utiliser une variable CSS (--font-body). */
+        }
+        /* Styles pour la barre de navigation principale. */
+        .navbar { 
+            position: fixed; /* Barre de navigation fixe en haut de la page. */
+            top: 0; /* Collée en haut. */
+            width: 100%; /* Prend toute la largeur de la fenêtre. */
+            z-index: 1030; /* Assure qu'elle reste au-dessus des autres éléments (valeur Bootstrap standard). */
+        }
+        /* Styles pour le conteneur principal du contenu de la page (sous la barre de navigation). */
+        .content-container {
+            background-color: #121829; /* Couleur de fond identique au body. */
+            padding: 20px; /* Espacement intérieur. */
+            min-height: calc(100vh - 72px); /* Hauteur minimale pour que le contenu remplisse au moins l'écran visible (moins la hauteur de la navbar). */
+        }
+        /* Style pour l'icône du bouton "toggler" de la barre de navigation (menu hamburger sur petits écrans). */
+        /* Utilise une image SVG encodée en Base64 pour afficher les trois barres blanches. */
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E") !important;
+        }
+    </style>
+    {% block head_extra %}{% endblock %} {# Bloc Jinja permettant aux templates enfants d'ajouter des éléments supplémentaires dans la section <head> (ex: styles spécifiques, meta tags). #}
+</head>
+<body>
+    {# Barre de navigation principale du site. Utilise les classes Bootstrap pour le style et la responsivité. #}
+    <nav class="navbar navbar-expand-lg navbar-dark main-navbar">
+        <div class="container-fluid"> {# Utilise container-fluid pour que la navbar s'étende sur toute la largeur. #}
+            <a class="navbar-brand" href="{{ url_for('accueil') }}">CinéVerdict</a> {# Lien vers la page d'accueil avec le nom du site. #}
+            {# Bouton "toggler" (menu hamburger) qui apparaît sur les petits écrans pour afficher/cacher les liens de navigation. #}
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span> {# Icône du menu hamburger (stylisée ci-dessus). #}
+            </button>
+            {# Conteneur pour les liens de navigation qui sera affiché/caché par le "toggler". #}
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto"> {# Liste des liens de navigation, alignée à droite (ml-auto). #}
+                    {# Chaque élément de la liste est un lien de navigation. #}
+                    {# La classe 'active' est ajoutée dynamiquement si l'endpoint de la requête actuelle correspond à celui du lien, pour indiquer la page active. #}
+                    <li class="nav-item {% if request.endpoint == 'accueil' %}active{% endif %}"><a class="nav-link" href="{{ url_for('accueil') }}">Accueil</a></li>
+                    <li class="nav-item {% if request.endpoint == 'films' %}active{% endif %}"><a class="nav-link" href="{{ url_for('films') }}">Films</a></li>
+                    <li class="nav-item {% if request.endpoint == 'statistiques_page' %}active{% endif %}"><a class="nav-link" href="{{ url_for('statistiques_page') }}">Statistiques</a></li>
+                    <li class="nav-item {% if request.endpoint == 'recherche' %}active{% endif %}"><a class="nav-link" href="{{ url_for('recherche') }}">Recherche</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {# Conteneur principal où le contenu spécifique de chaque page (défini dans le bloc 'content' des templates enfants) sera inséré. #}
+    <div class="container-fluid content-container">
+        {% block content %}{% endblock %}
+    </div>
+
+    {# Liens vers les fichiers JavaScript externes nécessaires pour les fonctionnalités Bootstrap et potentiellement jQuery. #}
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script> {# jQuery (version slim). #}
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script> {# Popper.js (dépendance de Bootstrap pour les tooltips, popovers, etc.). #}
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script> {# Fichier JavaScript de Bootstrap. #}
+    {% block scripts_extra %}{% endblock %} {# Bloc Jinja permettant aux templates enfants d'ajouter des scripts JavaScript supplémentaires. #}
+</body>
+</html>

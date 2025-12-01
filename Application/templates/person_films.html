@@ -1,0 +1,112 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+
+{% block title %}Filmographie de {{ personne_nom_affichage }} - CinéVerdict{% endblock %} {# Définit le titre de la page, incluant le nom de la personne, pour l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques à la section <head> du HTML. #}
+    {# Les styles pour .person-page-title et .person-film-count peuvent rester ici #}
+    {# ou être déplacés vers static/style.css s'ils sont réutilisables ou pour centraliser. #}
+    {# Pour l'instant, je les laisse ici comme dans votre version. #}
+    {# Note: Indique que ces styles sont spécifiques à cette page mais pourraient être globalisés. #}
+    <style> {# Styles CSS inline spécifiques pour la page de filmographie. #}
+        /* Style pour le titre principal de la page (nom de la personne). */
+        .person-page-title {
+            color: var(--primary-color, #9340ff); /* Utilise une variable CSS pour la couleur principale, avec une couleur de repli. */
+            margin-top: 1.5rem; /* Marge supérieure. */
+            margin-bottom: 1rem; /* Marge inférieure. */
+            font-size: 2.2rem; /* Taille de la police. */
+            font-weight: 600; /* Épaisseur de la police. */
+            font-family: var(--font-heading, 'Arial Black', sans-serif); /* Police pour les titres. */
+        }
+        /* Style pour le texte indiquant le nombre de films trouvés. */
+        .person-film-count {
+            color: var(--text-medium, #ccc); /* Couleur de texte moyennement claire. */
+            margin-bottom: 2.5rem; /* Marge inférieure. */
+            font-size: 1.1rem; /* Taille de la police. */
+        }
+        /* Les cartes de films utilisent .film-card de style.css, donc pas besoin de les redéfinir ici */
+        /* Note: Les styles des cartes de film sont supposés être définis dans une feuille de style globale (style.css). */
+    </style>
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<div class="container-fluid mt-4"> {# Conteneur Bootstrap fluide (pleine largeur) avec marge supérieure. #}
+    <h1 class="text-center person-page-title">Filmographie de {{ personne_nom_affichage }}</h1> {# Titre principal de la page, centré. #}
+    
+    {% if films %} {# Vérifie si la liste des films pour cette personne existe et n'est pas vide. #}
+        <p class="text-center person-film-count">{{ films|length }} film(s) trouvé(s).</p> {# Affiche le nombre de films trouvés. #}
+        <div class="row"> {# Ligne Bootstrap pour organiser les cartes de films. #}
+            {% for film_item in films %} {# Boucle sur chaque film dans la liste. #}
+            <div class="col-sm-6 col-md-4 col-lg-2 mb-4"> {# Classes de colonnes Bootstrap pour la responsivité. #}
+                {# Le lien englobe toute la carte pour une meilleure UX #}
+                {# La carte entière est un lien cliquable vers la page de détail du film. #}
+                <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="film-card-link d-block h-100">
+                    <div class="card film-card h-100"> {# Carte Bootstrap pour afficher les informations du film. Utilise la classe .film-card globale. #}
+                        {# Affiche le poster du film, ou une image par défaut si l'URL du poster n'est pas disponible. #}
+                        <img src="{{ film_item.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                             class="card-img-top" 
+                             loading="lazy"> {# Attribut loading="lazy" pour optimiser le chargement des images. #}
+                        <div class="card-body"> {# Corps de la carte contenant les informations textuelles. #}
+                            <h5 class="card-title">{{ film_item.name }}</h5> {# Titre du film. Utilise la classe .card-title globale. #}
+                            
+                            <p class="film-info-text"><strong>Année:</strong> {{ film_item.year or 'N/A' }}</p> {# Année du film. #}
+                            
+                            {# Logique pour afficher la note et les étoiles. #}
+                            {% set rating_val = film_item.ratingValue|float(default=0.0) %} {# Convertit la note en nombre flottant. #}
+                            {% if rating_val > 0 %} {# Si la note est positive. #}
+                                <p class="film-info-text">
+                                    <strong>Note:</strong> 
+                                    <i class="bi bi-star-fill" style="color: var(--gold-star, #ffc107);"></i> {# Icône étoile. #}
+                                    {{ "%.1f"|format(rating_val) }} {# Note formatée à une décimale. #}
+                                    {% if film_item.ratingCount %} {# Si le nombre de votes est disponible. #}
+                                        ({{ film_item.ratingCount }} votes)
+                                    {% endif %}
+                                </p>
+                            {% else %} {# Si aucune note positive n'est disponible. #}
+                                <p class="film-info-text"><strong>Note:</strong> N/A</p>
+                            {% endif %}
+                            
+                            {# Affichage de la durée si disponible (supposant que film_item.runtime est en minutes) #}
+                            {% if film_item.runtime %} {# Si la durée est disponible. #}
+                                <p class="film-info-text"><strong>Durée:</strong> {{ film_item.runtime }} min</p>
+                            {% endif %}
+
+                            {# Affichage des genres si disponibles #}
+                            {% if film_item.genre %} {# Si le(s) genre(s) est/sont disponible(s). #}
+                                <p class="film-info-text"><strong>Genre(s):</strong> 
+                                    {% if film_item.genre is iterable and film_item.genre is not string %} {# Gère le cas où 'genre' est une liste. #}
+                                        {{ film_item.genre|join(', ') }} {# Joint les éléments de la liste avec une virgule. #}
+                                    {% else %} {# Si 'genre' est une simple chaîne de caractères. #}
+                                        {{ film_item.genre }}
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                            
+                            {# Le bouton "Détails" est optionnel ici car la carte entière est un lien. #}
+                            {# Si vous le voulez, utilisez la classe .btn-details comme définie dans style.css #}
+                            {# <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="btn btn-sm btn-primary btn-details mt-auto">Détails</a> #}
+                            {# Note: Le bouton "Détails" est commenté car la carte entière est déjà un lien. #}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %} {# Fin de la boucle sur les films. #}
+        </div>
+    {% else %} {# Si aucun film n'est trouvé pour cette personne. #}
+        <p class="text-center lead mt-5">Aucun film trouvé pour <strong class="text-white">{{ personne_nom_affichage }}</strong> (ID: {{ personne_identifier }}) dans notre base de données.</p>
+    {% endif %} {# Fin de la condition si des films existent. #}
+
+    <div class="text-center mt-5 mb-4"> {# Conteneur pour les boutons d'action en bas de page, centré. #}
+        {# Bouton "Page Précédente" - style outline violet #}
+        {# Bouton pour revenir à la page précédente dans l'historique du navigateur. #}
+        <button onclick="window.history.back();" class="btn btn-outline-violet">
+            <i class="bi bi-arrow-left"></i> Page Précédente
+        </button>
+        
+        {# Bouton "Nouvelle Recherche" - style primaire violet (fond plein) #}
+        {# Bouton pour retourner à la page de recherche. #}
+        <a href="{{ url_for('recherche') }}" class="btn btn-primary ml-2">
+            <i class="bi bi-search"></i> Nouvelle Recherche
+        </a>
+    </div>
+</div>
+{% endblock %}

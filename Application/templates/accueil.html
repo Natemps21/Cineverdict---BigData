@@ -1,0 +1,78 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+{% block title %}Accueil - CinéVerdict{% endblock %} {# Définit le titre de la page pour l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques à la section <head> du HTML. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='accueil.css') }}"> {# Lien vers la feuille de style CSS externe spécifique à la page d'accueil. #}
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+{# --- Section Hero (reste dans un .container pour un contenu centré et de largeur limitée) --- #}
+{# Section principale d'introduction (bannière) de la page d'accueil. #}
+{# Le .container centre le contenu et limite sa largeur sur les grands écrans. #}
+<div class="accueil-hero">
+    <div class="container text-center"> {# Conteneur Bootstrap pour centrer le contenu. #}
+        <h1 class="display-3 accueil-title">Bienvenue sur CinéVerdict</h1> {# Titre principal de la section hero. #}
+        <p class="lead accueil-subtitle">Votre nouvelle destination pour découvrir, noter et discuter de films.</p> {# Sous-titre. #}
+        <hr class="my-4 accueil-hr"> {# Ligne horizontale de séparation stylisée. #}
+        <p class="accueil-description"> {# Paragraphe de description du site. #}
+            Explorez une vaste collection de films, des classiques intemporels aux dernières sorties. 
+            Trouvez votre prochain coup de cœur grâce à notre puissant moteur de recherche et à la vaste base de données d'IMDB.
+        </p>
+        <div class="accueil-cta-buttons mt-4"> {# Conteneur pour les boutons d'appel à l'action. #}
+            {# Bouton principal pour accéder à la page de recherche. #}
+            <a class="btn btn-primary btn-lg accueil-cta-button" href="{{ url_for('recherche') }}" role="button"><i class="bi bi-search"></i> Trouver un film</a>
+            {# Bouton secondaire pour explorer tous les films. #}
+            <a class="btn btn-outline-light btn-lg accueil-cta-button-secondary" href="{{ url_for('films') }}" role="button"><i class="bi bi-film"></i> Explorer tous les films</a>
+        </div>
+    </div>
+</div>
+
+{# --- Section Films à la Une --- #}
+{# Section affichant une sélection de films "à la une". #}
+{% if films_a_la_une %} {# Vérifie si la liste des films à la une existe et n'est pas vide. #}
+{# Ce div externe permettrait d'avoir un fond de couleur/image différent pour toute la section "Films à la Une" #}
+{# Conteneur englobant pour potentiellement appliquer un style de fond à toute la section des films à la une. #}
+<div class="featured-films-fullwidth-wrapper"> 
+    {# container-fluid pour que le contenu (titre et cartes) utilise la largeur mais avec des gouttières #}
+    {# Conteneur Bootstrap fluide pour que le contenu s'étende sur la largeur, avec des paddings verticaux. #}
+    <div class="container-fluid content-section py-5"> 
+        <h2 class="text-center mb-4 section-title">Films à la Une</h2> {# Titre de la section, centré. #}
+        <div class="row"> {# Ligne Bootstrap pour organiser les cartes de films. #}
+            {% for film_item in films_a_la_une %} {# Boucle sur chaque film dans la liste des films à la une. #}
+            {# Classes de colonnes Bootstrap pour la responsivité : s'adapte à différentes tailles d'écran. #}
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4"> 
+                {# La carte entière est un lien cliquable vers la page de détail du film. #}
+                {# d-block h-100 assure que le lien prend toute la hauteur de la carte, améliorant la zone cliquable. #}
+                <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="film-card-link d-block h-100">
+                    {# Carte Bootstrap pour afficher les informations du film. Utilise la classe .film-card globale et h-100 pour une hauteur égale. #}
+                    <div class="card film-card h-100"> 
+                        <div style="position: relative;"> {# Conteneur relatif pour positionner les badges sur l'image. #}
+                            {# Affiche le poster du film, ou une image par défaut si l'URL du poster n'est pas disponible. #}
+                            <img src="{{ film_item.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                                 class="card-img-top">
+                            {% if film_item.year %} {# Si l'année du film est disponible, affiche un badge d'année. #}
+                            <span class="badge-overlay badge-year-overlay">{{ film_item.year }}</span>
+                            {% endif %}
+                            {% if film_item.ratingValue is not none %} {# Si la note du film est disponible. #}
+                            {# Affiche un badge de note avec une icône étoile. #}
+                            <span class="badge-overlay badge-rating-overlay">
+                                <i class="bi bi-star-fill"></i> {{ "%.1f"|format(film_item.ratingValue|float) }} {# Note formatée à une décimale. #}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body"> {# Corps de la carte contenant le titre du film. #}
+                            <h5 class="card-title">
+                               {{ film_item.name }} {# Titre du film. #}
+                            </h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %} {# Fin de la boucle sur les films à la une. #}
+        </div>
+    </div>
+</div>
+{% endif %} {# Fin de la condition pour les films à la une. #}
+{# --- Fin Section Films à la Une --- #}
+
+{% endblock %}

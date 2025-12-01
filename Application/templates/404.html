@@ -1,0 +1,84 @@
+{% extends "base.html" %} {# Indique que ce template hérite de "base.html" pour sa structure de base. #}
+
+{% block title %}Page Introuvable (404) - CinéVerdict{% endblock %} {# Définit le titre de la page, visible dans l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques dans la section <head> du HTML. #}
+    {# Lier accueil.css car il contient les styles des boutons que nous allons utiliser #}
+    {# Importe une feuille de style CSS externe (accueil.css) pour réutiliser des styles, notamment pour les boutons. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='accueil.css') }}">
+    <style> {# Styles CSS inline spécifiques à cette page 404. #}
+        /* Conteneur principal pour le contenu de la page 404. */
+        .not-found-container {
+            text-align: center; /* Centre le texte. */
+            padding-top: 50px; /* Espacement en haut. */
+            padding-bottom: 50px; /* Espacement en bas. */
+            color: #e0e0e0; /* Couleur de texte par défaut (gris clair). */
+        }
+        /* Style pour le grand titre "404". */
+        .not-found-container h1 {
+            font-size: 6rem; /* Grande taille de police. */
+            font-weight: 700; /* Texte en gras. */
+            color: #9340ff; /* Couleur violette principale du site. */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2); /* Ombre portée pour un effet de relief. */
+        }
+        /* Style pour le sous-titre "Oups ! Page Introuvable.". */
+        .not-found-container h2 {
+            font-size: 2rem; /* Taille de police. */
+            margin-top: 0; /* Supprime la marge supérieure par défaut. */
+            margin-bottom: 1rem; /* Marge inférieure. */
+            color: #ffffff; /* Couleur de texte blanche. */
+        }
+        /* Style pour les paragraphes de description. */
+        .not-found-container p {
+            font-size: 1.2rem; /* Taille de police. */
+            margin-bottom: 2rem; /* Marge inférieure. */
+            max-width: 600px; /* Limite la largeur pour une meilleure lisibilité. */
+            margin-left: auto; /* Centre le bloc horizontalement. */
+            margin-right: auto; /* Centre le bloc horizontalement. */
+        }
+        /* Pas besoin de styles spécifiques pour .btn ici, */
+        /* ils hériteront des classes d'accueil.css ou Bootstrap */
+        /* Style pour l'icône de la page 404 (emoji triste). */
+        .not-found-icon {
+            font-size: 4rem; /* Grande taille pour l'icône. */
+            margin-bottom: 1rem; /* Marge inférieure. */
+            color: #9340ff55; /* Couleur violette principale avec une opacité réduite. */
+        }
+    </style>
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<div class="container not-found-container"> {# Utilise le conteneur stylisé précédemment. #}
+    <div class="row">
+        <div class="col-md-12"> {# Colonne prenant toute la largeur sur les écrans moyens et plus. #}
+            <div class="not-found-icon">
+                <i class="bi bi-emoji-frown"></i> {# Icône Bootstrap représentant un emoji triste. #}
+            </div>
+            <h1>404</h1> {# Titre principal "404". #}
+            <h2>Oups ! Page Introuvable.</h2> {# Sous-titre explicatif. #}
+            <p>
+                Désolé, nous n'avons pas pu trouver la page que vous cherchiez. 
+            </p>
+            <p>
+                Voici quelques liens utiles :
+            </p>
+            <div> {# Conteneur pour les boutons de navigation. #}
+                {# Bouton Accueil : utilise les classes de la page d'accueil #}
+                {# Lien vers la page d'accueil. Utilise `url_for` pour générer l'URL dynamiquement. #}
+                {# Les classes CSS "btn btn-primary btn-lg accueil-cta-button" sont réutilisées depuis accueil.css. #}
+                <a href="{{ url_for('accueil') }}" 
+                   class="btn btn-primary btn-lg accueil-cta-button">
+                    <i class="bi bi-house-door-fill"></i> Accueil {# Icône "maison" et texte. #}
+                </a>
+                {# Bouton Rechercher : utilise les classes du second bouton de la page d'accueil #}
+                {# Lien vers la page de recherche. #}
+                {# Les classes CSS "btn btn-outline-light btn-lg accueil-cta-button-secondary" sont réutilisées. #}
+                <a href="{{ url_for('recherche') }}" 
+                   class="btn btn-outline-light btn-lg accueil-cta-button-secondary"> 
+                    <i class="bi bi-search"></i> Rechercher un Film {# Icône "loupe" et texte. #}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,453 @@
+/* static/css/recherche.css */
+
+/* Styles pour le panneau latéral des filtres */
+.filter-sidebar {
+    background-color: #283149; /* Couleur de fond du panneau */
+    padding: 20px; /* Espacement intérieur */
+    height: calc(100vh - 56px); /* Hauteur calculée pour remplir l'écran sous la barre de navigation */
+    overflow-y: auto; /* Permet le défilement vertical si le contenu dépasse */
+    width: 500px; /* Largeur fixe du panneau */
+    position: fixed; /* Position fixe par rapport à la fenêtre d'affichage */
+    top: 56px; /* Positionné sous la barre de navigation (hauteur supposée de 56px) */
+    left: 0; /* Aligné à gauche */
+    z-index: 1031; /* Assure que le panneau est au-dessus de la plupart des autres éléments (mais sous le menu burger si nécessaire) */
+    transition: transform 0.3s ease-in-out; /* Animation douce pour l'ouverture/fermeture */
+    transform: translateX(-100%); /* Initialement caché hors de l'écran à gauche */
+    box-shadow: 5px 0px 10px rgba(0, 0, 0, 0.5); /* Ombre portée pour un effet de profondeur */
+    font-family: 'Arial', sans-serif; /* Police de caractères par défaut */
+    display: flex; /* Utilise flexbox pour la disposition interne */
+    flex-direction: column; /* Les éléments enfants s'empilent verticalement */
+}
+
+/* Style appliqué lorsque le panneau des filtres est ouvert */
+.filter-sidebar.open {
+    transform: translateX(0); /* Fait glisser le panneau pour le rendre visible */
+}
+
+/* Conteneur interne du contenu des filtres, permet le défilement indépendant */
+.filters-content {
+    flex-grow: 1; /* Permet à cet élément de prendre l'espace vertical restant */
+    overflow-y: auto; /* Active le défilement vertical pour le contenu des filtres si nécessaire */
+    padding-right: 5px; /* Petit espacement à droite */
+    padding-left: 5px; /* Petit espacement à gauche */
+}
+
+/* Styles pour les titres et sous-titres dans le panneau des filtres */
+.filter-title, .filter-subtitle, .movie-search-title, .realisateur-search-title {
+    color: #9340ff; /* Couleur distinctive pour les titres principaux */
+    font-weight: bold; /* Texte en gras */
+    margin-bottom: 10px; /* Marge inférieure */
+    font-family: 'Arial', sans-serif; /* Police cohérente */
+}
+.filter-subtitle { color: #fff; margin-top: 15px; } /* Sous-titres en blanc, avec une marge supérieure */
+.movie-search-title, .realisateur-search-title { color: #fff; margin-bottom: 5px; margin-top: 10px;} /* Titres pour les champs de recherche spécifiques */
+
+/* Styles pour les groupes de champs de recherche (titre, réalisateur) */
+.search-input-group {
+    position: relative; /* Permet de positionner des éléments enfants absolument si nécessaire */
+    margin-bottom: 15px; /* Marge inférieure */
+}
+.search-input-group .form-control { /* Style des champs de saisie texte */
+    padding-right: 1rem; 
+    background-color: #353f59; /* Couleur de fond sombre */
+    color: #fff; /* Couleur du texte en blanc */
+    border: 1px solid #4a5568; /* Bordure subtile */
+    border-radius: 5px; /* Coins arrondis */
+}
+.search-input-group .form-control::placeholder { color: #b0b0b0; } /* Couleur du texte de l'placeholder */
+
+/* Styles pour le conteneur des boutons de genre */
+.genre-buttons {
+    display: grid; /* Utilise CSS Grid pour une disposition flexible */
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); /* Crée des colonnes réactives, chaque bouton faisant au moins 100px */
+    gap: 8px; /* Espacement entre les boutons */
+    margin-bottom: 15px; /* Marge inférieure */
+}
+.genre-buttons button { /* Style des boutons de genre individuels */
+    background-color: #353f59; /* Couleur de fond */
+    color: #fff; /* Couleur du texte */
+    border: 1px solid #4a5568; /* Bordure */
+    padding: 8px 12px; /* Espacement intérieur */
+    border-radius: 5px; /* Coins arrondis */
+    text-align: center; /* Texte centré */
+    font-size: 14px; /* Taille de la police */
+    cursor: pointer; /* Curseur en forme de main au survol */
+    transition: background-color 0.3s ease, border-color 0.3s ease; /* Animation douce pour les changements d'état */
+}
+.genre-buttons button:hover { /* Style au survol */
+    background-color: #4a5568;
+    border-color: #6c5ce7; 
+}
+.genre-buttons button.active { /* Style lorsque le bouton est sélectionné (actif) */
+    background-color: #6c5ce7; /* Couleur de fond distinctive */
+    color: #fff;
+    border-color: #6c5ce7;
+}
+
+/* CSS POUR LES RANGE SLIDERS (ANNÉE ET DURÉE) */
+/* Section spécifique pour les filtres de plage (année et durée) */
+.filter-section.year-range-filter,
+.filter-section.duration-range-filter {
+    padding-bottom: 20px; /* Espacement en bas pour ne pas coller aux éléments suivants */
+}
+
+/* Classe générique pour les conteneurs des sliders de plage */
+.slider-container-generic { 
+    position: relative; /* Nécessaire pour positionner la piste et les curseurs absolument */
+    height: 50px; /* Hauteur fixe du conteneur */
+    width: 100%; /* Prend toute la largeur disponible */
+    margin-top: 10px; /* Marge supérieure */
+    padding: 0 10px; /* Espacement intérieur pour ne pas que les curseurs touchent les bords */
+    box-sizing: border-box; /* Inclut padding et border dans la largeur/hauteur totale */
+}
+
+/* Style pour le conteneur de slider lorsqu'il est désactivé (via la checkbox) */
+.slider-container-generic.disabled {
+    opacity: 0.5; /* Réduit l'opacité pour indiquer l'état désactivé */
+    pointer-events: none; /* Empêche toute interaction avec le slider */
+}
+
+/* Style de la piste du slider (la barre grise de fond) */
+.slider-track {
+    position: absolute; /* Positionné par rapport à .slider-container-generic */
+    left: 10px;  /* Aligné avec le padding du conteneur */
+    right: 10px; /* Aligné avec le padding du conteneur */
+    top: 50%; /* Centré verticalement */
+    transform: translateY(-50%); /* Ajustement fin pour un centrage vertical parfait */
+    height: 6px; /* Hauteur de la piste */
+    background-color: #505a70; /* Couleur de la piste */
+    border-radius: 3px; /* Coins arrondis */
+    box-sizing: border-box;
+    z-index: 1; /* Derrière les curseurs et la barre de remplissage */
+}
+
+/* Style de la barre de remplissage (entre les deux curseurs) */
+.slider-track .slider-range-fill { 
+    position: absolute; /* Positionné par rapport à .slider-track */
+    top: 0; /* Aligné en haut de la piste */
+    height: 100%; /* Prend toute la hauteur de la piste */
+    background-color: #9340ff; /* Couleur de la barre de remplissage (active) */
+    border-radius: 3px; /* Coins arrondis, identiques à la piste */
+    left: 0; /* Initialement à gauche (sera ajusté par JS) */
+    width: 0; /* Initialement sans largeur (sera ajusté par JS) */
+    z-index: 1; /* Au-dessus de la piste mais sous les curseurs si active-slider est bien géré */
+}
+
+/* Classe générique pour les éléments input de type "range" (les curseurs) */
+.slider-input-generic { 
+    -webkit-appearance: none; /* Supprime l'apparence par défaut du navigateur (WebKit/Blink) */
+    -moz-appearance: none; /* Supprime l'apparence par défaut du navigateur (Firefox) */
+    appearance: none; /* Supprime l'apparence par défaut du navigateur (standard) */
+    position: absolute; /* Positionné par rapport à .slider-container-generic */
+    top: 50%; 
+    transform: translateY(-50%); /* Centrage vertical */
+    width: 100%; /* Prend toute la largeur pour que la zone cliquable du pouce soit correcte */
+    height: 20px; /* Hauteur pour faciliter l'interaction avec le pouce */
+    background: transparent; /* Fond transparent, seule la "thumb" (curseur) sera visible */
+    pointer-events: none; /* L'input lui-même n'intercepte pas les clics, seulement son pouce */
+    margin: 0;
+    padding: 0 10px; /* Doit correspondre au conteneur pour aligner les zones de clic */
+    box-sizing: border-box; 
+    left:0;
+    z-index: 3; /* Au-dessus de la piste et du remplissage */
+}
+/* Augmente le z-index du slider actif pour s'assurer qu'il est au-dessus de l'autre lors du chevauchement des pouces */
+.slider-input-generic.active-slider { 
+    z-index: 4; 
+}
+
+/* Styles pour le "pouce" (curseur) du slider pour les navigateurs WebKit/Blink (Chrome, Safari, Edge) */
+.slider-input-generic::-webkit-slider-thumb {
+    -webkit-appearance: none; /* Nécessaire pour styliser le pouce */
+    appearance: none;
+    width: 20px; /* Largeur du pouce */
+    height: 20px; /* Hauteur du pouce */
+    background: #ef5777; /* Couleur du pouce */
+    border-radius: 50%; /* Forme circulaire */
+    cursor: grab; /* Curseur indiquant qu'on peut saisir */
+    border: 2px solid white; /* Bordure blanche pour le contraste */
+    pointer-events: auto; /* Le pouce DOIT intercepter les événements de la souris/tactiles */
+    box-sizing: border-box;
+    position: relative; /* Permet d'utiliser z-index si nécessaire (bien que z-index sur le parent soit plus courant) */
+    z-index: 5; /* Au-dessus de tout le reste dans le slider */
+}
+
+/* Styles pour le "pouce" (curseur) du slider pour Firefox */
+.slider-input-generic::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #ef5777;
+    border-radius: 50%;
+    cursor: grab;
+    border: 2px solid white;
+    pointer-events: auto; 
+    box-sizing: border-box;
+    position: relative;
+    z-index: 5;
+}
+/* Change le curseur en "saisie en cours" lorsque le pouce est activement déplacé */
+.slider-input-generic:active::-webkit-slider-thumb {
+    cursor: grabbing;
+}
+.slider-input-generic:active::-moz-range-thumb {
+    cursor: grabbing;
+}
+
+/* Classe générique pour les labels (min/max globaux) sous le slider */
+.slider-labels-generic { 
+    display: flex; /* Utilise flexbox pour aligner les labels */
+    justify-content: space-between; /* Espace les labels aux extrémités */
+    font-size: 0.8em; /* Petite taille de police */
+    color: #ccc; /* Couleur du texte */
+    margin-top: 8px; /* Marge supérieure pour les séparer du slider */
+    padding: 0 10px; /* Alignement avec le slider */
+}
+/* Classe générique pour l'affichage des valeurs actuelles du slider */
+.slider-values-display-generic { 
+    text-align: center; /* Texte centré */
+    color: #fff; /* Couleur du texte */
+    font-weight: bold; /* Texte en gras */
+    margin-top: 5px; /* Marge supérieure */
+    font-size: 0.9em; /* Taille de police */
+}
+/* FIN CSS GÉNÉRIQUE POUR LES RANGE SLIDERS */
+
+
+/* Styles pour le sélecteur de note par étoiles */
+.star-rating {
+    direction: rtl; /* Les étoiles se remplissent de droite à gauche au survol/clic */
+    display: inline-block; /* Pour que le conteneur s'adapte à la taille des étoiles */
+    cursor: pointer; /* Curseur en forme de main */
+    margin-bottom: 15px; /* Marge inférieure */
+    white-space: nowrap; /* Empêche les étoiles de passer à la ligne */
+}
+.star-rating input { display: none; } /* Cache les inputs radio réels */
+.star-rating label { /* Style des icônes d'étoiles (qui sont des labels) */
+    color: #ddd; /* Couleur des étoiles vides */
+    font-size: 28px; /* Taille des étoiles */
+    padding: 0 3px; /* Espacement entre les étoiles */
+    cursor: pointer;
+    transition: all 0.2s ease; /* Animation douce pour le changement de couleur */
+}
+/* Change la couleur des étoiles au survol et pour celles sélectionnées (et celles à leur droite en RTL) */
+.star-rating label:hover,
+.star-rating label:hover ~ label, /* Style les étoiles à droite (en RTL) de celle survolée */
+.star-rating input:checked ~ label { /* Style les étoiles à droite (en RTL) de celle cochée */
+    color: #ffc107; /* Couleur or pour les étoiles pleines/survolées */
+}
+
+/* Styles pour les groupes d'options de tri */
+.sort-by-group { margin-bottom: 10px; }
+.sort-by-group h6 { /* Titre de chaque groupe de tri */
+    font-size: 1em;
+    color: #9340ff; 
+    margin-bottom: 8px;
+}
+.sort-by-options { /* Conteneur pour les options de tri (boutons radio stylisés) */
+    display: flex; /* Aligne les options horizontalement */
+    flex-wrap: wrap; /* Permet le passage à la ligne si manque de place */
+    gap: 8px; /* Espacement entre les options */
+}
+.sort-by-options label { /* Style des labels qui servent de boutons radio customisés */
+    background-color: #353f59;
+    color: #fff;
+    border: 1px solid #4a5568;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+    display: inline-flex; /* Permet d'aligner le texte et l'icône verticalement */
+    align-items: center; /* Centrage vertical du contenu du label */
+}
+.sort-by-options label:hover { /* Style au survol */
+    background-color: #4a5568;
+    border-color: #6c5ce7; 
+}
+.sort-by-options input[type="radio"] { display: none; } /* Cache les inputs radio réels */
+.sort-by-options input[type="radio"]:checked + label { /* Style du label lorsque l'input radio associé est coché */
+    background-color: #6c5ce7; 
+    color: #fff;
+    border-color: #6c5ce7;
+}
+.sort-by-options label .bi { /* Style pour les icônes Bootstrap dans les labels de tri */
+    margin-left: 5px; /* Marge à gauche de l'icône */
+}
+
+/* Style du bouton principal "Valider les filtres" */
+#validateFiltersButton {
+    background-color: #6c5ce7; 
+    color: white;
+    padding: 12px 20px;
+    border: none; /* Pas de bordure */
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: calc(100% - 40px); /* Largeur prenant presque tout le panneau, moins les paddings */
+    margin: 20px auto 0; /* Centré horizontalement, avec marge supérieure */
+    text-align: center;
+}
+#validateFiltersButton:hover { /* Style au survol */
+    background-color: #5847c4; 
+}
+
+/* Conteneur principal pour les résultats des films */
+.movie-results {
+    padding: 20px; /* Espacement intérieur */
+    width: 100%; /* Prend toute la largeur par défaut */
+    transition: margin-left 0.3s ease-in-out; /* Animation douce pour le décalage lorsque le panneau s'ouvre */
+}
+
+/* Style du conteneur des résultats lorsque le panneau des filtres est ouvert */
+.movie-results.sidebar-open {
+    margin-left: 420px; /* Décale le conteneur vers la droite de la largeur du panneau + une petite marge */
+    width: calc(100% - 420px); /* Réduit la largeur du conteneur en conséquence */
+}
+
+/* Style de base pour chaque carte de film */
+.movie-card {
+    background-color: #283149; /* Couleur de fond de la carte */
+    border: 1px solid #353f59; /* Bordure subtile */
+    margin-bottom: 20px; /* Marge inférieure entre les cartes */
+    border-radius: 8px; /* Coins arrondis */
+    overflow: hidden; /* Empêche le contenu de déborder des coins arrondis (ex: image) */
+    color: #fff; /* Couleur du texte par défaut dans la carte */
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Animation au survol */
+    display: flex; /* Utilise flexbox pour la disposition interne */
+    flex-direction: column; /* Les éléments enfants s'empilent verticalement */
+}
+.movie-card:hover { /* Effet au survol de la carte */
+    transform: translateY(-5px); /* Léger décalage vers le haut */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3); /* Ombre portée plus prononcée */
+}
+.movie-card img.movie-poster { /* Style de l'image du poster du film */
+    width: 100%; /* Prend toute la largeur de la carte */
+    height: 350px; /* Hauteur fixe pour l'image (peut nécessiter object-fit) */
+    object-fit: cover; /* Assure que l'image couvre la zone sans se déformer, en la coupant si nécessaire */
+}
+.movie-card .card-body { /* Corps de la carte contenant les informations textuelles */
+    padding: 15px; /* Espacement intérieur */
+    display: flex; /* Flexbox pour la disposition */
+    flex-direction: column; /* Éléments empilés verticalement */
+    flex-grow: 1; /* Permet au corps de la carte de prendre l'espace vertical restant (utile si les cartes ont des hauteurs variables à cause du texte) */
+}
+.movie-card .movie-card-title { /* Style du titre du film */
+    font-size: 1.1rem; 
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    font-family: 'Arial', sans-serif; 
+    color: #fff; 
+}
+.movie-card .movie-card-text { /* Style pour les textes d'information (année, note, etc.) */
+    font-size: 0.85rem; 
+    color: #ccc; /* Couleur de texte plus claire */
+    margin-bottom: 0.3rem; /* Petite marge inférieure */
+}
+.movie-card .movie-card-text .bi-star-fill { /* Style pour l'icône étoile de la note */
+    color: #ffc107; /* Couleur or */
+    margin-right: 4px; /* Marge à droite de l'étoile */
+}
+.movie-card .btn-primary { /* Style du bouton "Détails" */
+    background-color: #9340ff !important; /* Couleur de fond (important pour surcharger Bootstrap potentiellement) */
+    border-color: #9340ff !important; /* Couleur de bordure */
+    font-size: 0.9rem;
+    padding: 0.375rem 0.75rem;
+    margin-top: auto; /* Pousse le bouton en bas de la carte si flex-grow est utilisé sur .card-body */
+}
+.movie-card .btn-primary:hover { /* Style au survol du bouton "Détails" */
+    background-color: #7a2ee6 !important; 
+    border-color: #7a2ee6 !important;
+}
+
+/* Styles pour le bouton "menu burger" (ouverture/fermeture du panneau des filtres) */
+.burger-menu {
+    position: fixed; /* Position fixe par rapport à la fenêtre */
+    bottom: 20px; /* En bas */
+    left: 20px;   /* À gauche */
+    z-index: 1032; /* Au-dessus du panneau des filtres pour rester cliquable */
+    cursor: pointer;
+    display: flex; /* Flexbox pour aligner les barres du burger */
+    flex-direction: column; /* Barres empilées verticalement */
+    justify-content: space-around; /* Espace équitablement les barres */
+    width: 30px; /* Largeur du bouton */
+    height: 25px; /* Hauteur du bouton */
+    background: #6c5ce7; /* Couleur de fond */
+    border: none;
+    padding: 5px; /* Petit espacement intérieur */
+    border-radius: 3px; /* Coins légèrement arrondis */
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3); /* Ombre portée */
+}
+.burger-menu span { /* Style des trois barres du menu burger */
+    width: 100%;
+    height: 3px;
+    background-color: #fff; /* Couleur des barres */
+    transition: all 0.3s ease-in-out; /* Animation pour la transformation en croix */
+    border-radius: 1px;
+}
+/* Transformation des barres en croix lorsque le menu est ouvert */
+.burger-menu.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); } /* Barre du haut tourne et descend */
+.burger-menu.open span:nth-child(2) { opacity: 0; } /* Barre du milieu disparaît */
+.burger-menu.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); } /* Barre du bas tourne et monte */
+
+/* Style pour l'affichage du nombre de résultats trouvés */
+#resultsCount {
+    margin-bottom: 20px; /* Marge inférieure */
+    font-size: 1.1rem; /* Taille de la police */
+    color: #e0e0e0; /* Couleur du texte */
+    padding-left: 15px; /* Espacement à gauche pour l'aligner avec les cartes */
+}
+/* Styles pour les messages de chargement et d'erreur */
+.loading-message, .error-message {
+    text-align: center; /* Texte centré */
+    padding: 20px; /* Espacement */
+    font-size: 1.2em; /* Taille de police */
+    width: 100%; /* Prend toute la largeur disponible */
+}
+.error-message { color: #ff6b6b; } /* Couleur rouge pour les messages d'erreur */
+
+/* Styles pour les interrupteurs à bascule (checkboxes stylisées) utilisés pour activer/désactiver des filtres */
+.filter-toggle-switch {
+    display: flex; /* Aligne la checkbox (cachée) et le slider visuel */
+    align-items: center; /* Centrage vertical */
+    margin-bottom: 10px; /* Marge inférieure */
+    cursor: pointer; /* Curseur en forme de main */
+}
+.filter-toggle-switch input[type="checkbox"] { /* Cache la checkbox native */
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.switch-slider { /* Le "corps" visuel de l'interrupteur */
+    position: relative;
+    display: inline-block;
+    width: 34px; /* Largeur de l'interrupteur */
+    height: 20px; /* Hauteur de l'interrupteur */
+    background-color: #505a70; /* Couleur lorsque désactivé */
+    border-radius: 20px; /* Forme arrondie */
+    transition: background-color 0.3s; /* Animation pour le changement de couleur */
+}
+.switch-slider::before { /* Le "bouton" rond à l'intérieur de l'interrupteur */
+    content: "";
+    position: absolute;
+    width: 16px; /* Largeur du bouton rond */
+    height: 16px; /* Hauteur du bouton rond */
+    border-radius: 50%; /* Forme circulaire */
+    background-color: white; /* Couleur du bouton rond */
+    top: 2px; /* Positionnement vertical */
+    left: 2px; /* Positionnement horizontal (état désactivé) */
+    transition: transform 0.3s; /* Animation pour le glissement */
+}
+/* Styles lorsque l'interrupteur est activé (checkbox cochée) */
+.filter-toggle-switch input:checked + .switch-slider {
+    background-color: #9340ff; /* Changement de couleur du corps */
+}
+.filter-toggle-switch input:checked + .switch-slider::before {
+    transform: translateX(14px); /* Glissement du bouton rond vers la droite */
+}
+.filter-toggle-switch span { /* Style du texte à côté de l'interrupteur */
+    margin-left: 8px; /* Marge pour le séparer de l'interrupteur */
+    color: #fff;
+    font-size: 0.9em;
+}

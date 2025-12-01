@@ -1,0 +1,488 @@
+/* static/style.css */
+
+/* -----------------------------------------
+   Global Styles
+----------------------------------------- */
+
+/* Hamburger icon in white */
+.navbar-toggler-icon {
+    /* Votre style pour l'icône blanche (déjà dans base.html ou ici) */
+    /* Style de l'icône du menu hamburger (trois barres). */
+    /* Note : Ce style peut être surchargé par le SVG inline défini dans base.html. */
+    /* background-color: white; -- Ceci est surchargé par l'SVG inline dans base.html */
+}
+
+/* Navbar link hover effect */
+/* Effet au survol pour les liens de la barre de navigation. */
+.navbar-nav .nav-link:hover {
+    background-color: #9b5cfb; /* Couleur de fond violette au survol. */
+    color: white !important; /* Couleur du texte en blanc (important pour surcharger Bootstrap). */
+    border-radius: 5px; /* Optionnel : coins arrondis. */
+}
+
+/* -----------------------------------------
+   Navbar Styling - CinéVerdict
+----------------------------------------- */
+
+/* Styles pour la barre de navigation principale. */
+.main-navbar {
+    background-color: #101728; /* Couleur de fond bleu nuit/noir. */
+    /* Alternative: un dégradé subtil pour un look plus premium */
+    /* background: linear-gradient(to bottom, #1a223f, #101728); */ /* Suggestion de style pour un dégradé. */
+    padding-top: 0.8rem;    /* Espacement intérieur vertical un peu plus grand. */
+    padding-bottom: 0.8rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); /* Ombre portée douce sous la barre. */
+    transition: background-color 0.3s ease; /* Animation pour des changements de fond (ex: au défilement). */
+    border-bottom: 2px solid #9340ff33; /* Ligne de séparation violette très subtile en bas. */
+}
+
+/* Style pour la marque (logo/nom du site) dans la barre de navigation. */
+.main-navbar .navbar-brand {
+    font-family: 'Arial Black', Gadget, sans-serif; /* Police plus impactante pour la marque. */
+    /* Ou une Google Font si vous en utilisez une pour les titres */
+    font-size: 1.6rem; /* Taille de la police de la marque. */
+    color: #ffffff; /* Assure que la couleur est blanche. */
+    transition: color 0.3s ease; /* Animation pour le changement de couleur au survol. */
+    padding-top: 0; /* Ajustement de l'espacement pour un meilleur alignement vertical. */
+    padding-bottom: 0;
+}
+/* Style au survol de la marque. */
+.main-navbar .navbar-brand:hover {
+    color: #9340ff; /* Couleur violette au survol. */
+}
+
+/* Style pour les liens de navigation. */
+.main-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.8); /* Liens légèrement moins opaques que la marque. */
+    font-weight: 500; /* Police un peu plus affirmée. */
+    padding: 0.6rem 1rem; /* Espacement intérieur des liens. */
+    margin-left: 0.5rem; /* Petit espacement entre les liens. */
+    border-radius: 5px; /* Coins arrondis. */
+    transition: color 0.3s ease, background-color 0.3s ease; /* Animations pour les changements d'état. */
+    position: relative; /* Pour d'éventuels effets avec des pseudo-éléments. */
+    text-transform: uppercase; /* Optionnel : mettre les liens en majuscules. */
+    letter-spacing: 0.5px; /* Optionnel : léger espacement des lettres. */
+    font-size: 0.9rem; /* Taille de la police des liens. */
+}
+
+/* Effet de survol amélioré pour les liens de navigation et style du lien actif. */
+.main-navbar .nav-link:hover,
+.main-navbar .nav-item.active .nav-link { /* Cible le lien au survol ET le lien de la page active. */
+    color: #ffffff !important; /* Texte blanc (important pour surcharger Bootstrap). */
+    background-color: #9340ff; /* Couleur de fond violette. */
+    /* Ou un fond plus subtil : background-color: rgba(147, 64, 255, 0.2); */ /* Suggestion de style alternatif. */
+}
+
+/* Style pour le bouton "toggler" (menu hamburger) de la barre de navigation. */
+.main-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.2); /* Bordure plus discrète. */
+    padding: .25rem .5rem; /* Espacement intérieur plus petit. */
+}
+/* Style au focus du bouton "toggler". */
+.main-navbar .navbar-toggler:focus {
+    outline: none; /* Supprime l'outline par défaut. */
+    box-shadow: 0 0 0 0.2rem rgba(147, 64, 255, 0.5); /* Ajoute une ombre violette au focus pour l'accessibilité. */
+}
+
+
+/* -----------------------------------------
+   Main Content Layout
+----------------------------------------- */
+
+/* MODIFICATION IMPORTANTE ICI : */
+/* Le style global .container ne doit PAS être display: flex par défaut, */
+/* car cela affecte tous les conteneurs Bootstrap. */
+/* Bootstrap gère déjà la largeur, le padding et le centrage de .container. */
+/* Note importante concernant la classe .container de Bootstrap. Il est déconseillé de la surcharger globalement avec display:flex. */
+/* 
+.container {
+    display: flex;  <--- COMMENTEZ OU SUPPRIMEZ CETTE LIGNE
+    justify-content: space-between; <--- ET CELLES-CI
+    align-items: flex-start; <---
+    padding: 40px; <--- Bootstrap a déjà son padding, à ajuster si besoin spécifiquement
+    max-width: 1000px; <--- Bootstrap gère max-width par breakpoint, ajustez si besoin
+    margin: auto; <--- Bootstrap le fait déjà
+}
+*/
+
+/* Si vous avez besoin d'un layout flex spécifique pour certaines sections/pages, 
+   créez une classe dédiée. Par exemple, pour votre page film.html si vous aviez
+   deux colonnes côte à côte dans un .container : */
+/* Exemple de classe spécifique pour un layout flex, à utiliser conjointement avec .container. */
+.container-film-details { /* Exemple de classe spécifique */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    /* Vous pouvez ajouter padding/max-width spécifiques ici si besoin
+       ou laisser le .container de Bootstrap gérer la base */
+}
+/* Et dans film.html, vous utiliseriez <div class="container container-film-details mt-5"> */
+/* Indication d'utilisation pour la classe .container-film-details. */
+
+
+/* Styles pour les titres, etc., de la page film.html (gardez-les) */
+/* Styles généraux pour les éléments textuels, potentiellement utilisés sur la page de détail d'un film. */
+/* Il est recommandé de les rendre plus spécifiques avec des classes de contexte (ex: .film-detail-page .title). */
+.title { /* Note: peut être trop générique, ciblez mieux si possible e.g. .film-detail-page .title */
+    font-size: 48px;
+    font-weight: bold;
+}
+
+.director { /* e.g. .film-detail-page .director */
+    font-size: 32px;
+    color: #aaa;
+}
+
+.genre, .year, .duration, .rating, .certif, .resume, .casting { /* e.g. .film-detail-page .genre */
+    font-weight: bold;
+    font-size: 20px;
+    color: #9b5cfb;
+}
+
+.recompenses span, .resume span, .casting span { /* e.g. .film-detail-page .resume span */
+    font-weight: normal;
+    color: white;
+}
+
+
+/* -----------------------------------------
+   Rating and Votes Section (pour film.html et films.html)
+----------------------------------------- */
+/* Styles pour la section d'affichage des notes (étoiles) et du nombre de votes. */
+/* Ces styles peuvent être utilisés sur la page de détail d'un film ou dans les listes de films. */
+
+.stars { /* Conteneur pour les étoiles. */
+    display: flex; /* Aligne les étoiles horizontalement. */
+    align-items: center; /* Centre verticalement les étoiles si leur hauteur varie. */
+    margin-top: 10px; /* Marge supérieure. */
+    margin-bottom: 10px; /* Marge inférieure. */
+}
+
+.stars .star { /* Style pour chaque étoile individuelle. */
+    color: gold; /* Couleur or pour les étoiles. */
+    font-size: 24px; /* Taille des étoiles. */
+    margin-right: 5px; /* Espacement entre les étoiles. */
+}
+
+.votes { /* Style pour le texte affichant le nombre de votes. */
+    font-size: 18px; /* Taille de la police. */
+    margin-left: 10px; /* Marge à gauche pour séparer des étoiles. */
+    color: #aaa; /* Couleur de texte atténuée. */
+}
+
+
+/* -----------------------------------------
+   Film Poster Styling (pour film.html)
+----------------------------------------- */
+/* Styles pour l'affiche du film, typiquement sur la page de détail. */
+
+.poster { /* Conteneur de l'affiche. */
+    width: 250px; /* Largeur de l'affiche. */
+    border-radius: 10px; /* Coins arrondis. */
+}
+.poster img { /* Style pour l'image de l'affiche elle-même. */
+    width: 100%; /* L'image prend toute la largeur de son conteneur .poster. */
+    height: auto; /* Maintient le ratio d'aspect de l'image. */
+    border-radius: 10px; /* Coins arrondis pour l'image. */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25); /* Ombre portée pour un effet de profondeur. */
+}
+
+/* -----------------------------------------
+   FILM CARD STYLING (STYLE UNIFIÉ inspiré de recherche.html)
+----------------------------------------- */
+/* Styles unifiés pour toutes les cartes de film à travers le site. */
+.film-card { /* Classe unique pour toutes les cartes de film */
+    background-color: #283149; /* Couleur de fond (issue de recherche.css). */
+    border: 1px solid #353f59; /* Bordure (issue de recherche.css). */
+    border-radius: 8px;        /* Coins arrondis (issue de recherche.css). */
+    overflow: hidden;          /* Important pour que l'image respecte le border-radius. */
+    color: #fff; /* Couleur du texte par défaut. */
+    display: flex; /* Utilise flexbox pour la disposition interne. */
+    flex-direction: column; /* Les éléments enfants s'empilent verticalement. */
+    height: 100%; /* Permet aux cartes d'une même ligne Bootstrap d'avoir la même hauteur. */
+    text-decoration: none; /* Si la carte entière est un lien, supprime le soulignement. */
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Animation au survol. */
+}
+
+/* Effet au survol de la carte de film. */
+.film-card:hover {
+    transform: translateY(-5px); /* Léger décalage vers le haut. */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3); /* Ombre portée plus prononcée. */
+    text-decoration: none; /* S'assure qu'il n'y a pas de soulignement au survol si la carte est un lien. */
+}
+
+/* Style pour l'image principale de la carte (poster). */
+/* Cible la classe .card-img-top de Bootstrap. */
+.film-card .card-img-top {
+    width: 100%; /* L'image prend toute la largeur de la carte. */
+    height: 600px; /* Hauteur fixe pour l'affiche (valeur de recherche.css). Peut être ajustée globalement ou par page. */
+    object-fit: cover; /* Assure que l'image couvre la zone sans se déformer, en la coupant si nécessaire. */
+}
+
+/* Style pour le corps de la carte (zone de texte). */
+.film-card .card-body {
+    padding: 1rem; /* Espacement intérieur (16px, standard Bootstrap). */
+    display: flex; /* Utilise flexbox. */
+    flex-direction: column; /* Empile les éléments verticalement. */
+    flex-grow: 1; /* Permet au corps de la carte de prendre l'espace vertical restant. */
+}
+
+/* Style pour le titre du film dans la carte. */
+/* Cible la classe .card-title de Bootstrap. */
+.film-card .card-title {
+    font-size: 1.1rem; /* Taille de la police. */
+    font-weight: 600; /* semi-bold (bold est 700). */
+    margin-bottom: 0.5rem; /* Marge inférieure. */
+    font-family: var(--font-heading, 'Arial Black', sans-serif); /* Utilise la police de titre globale. */
+    color: #fff; /* Couleur du texte. */
+    line-height: 1.3; /* Hauteur de ligne pour les titres sur plusieurs lignes. */
+}
+/* Style si le titre lui-même est un lien (à l'intérieur de la carte). */
+.film-card .card-title a {
+    color: inherit; /* Hérite de la couleur blanche de .film-card .card-title. */
+    text-decoration: none; /* Supprime le soulignement. */
+}
+/* Style au survol du lien du titre. */
+.film-card .card-title a:hover {
+    color: var(--primary-color, #9340ff); /* Couleur violette au survol. */
+}
+
+/* Classe générique pour les textes d'information dans la carte (année, durée, genre). */
+.film-card .film-info-text { 
+    font-size: 0.85rem; /* Taille de la police. */
+    color: var(--text-medium, #ccc); /* Utilise une variable ou une couleur gris clair cohérente. */
+    margin-bottom: 0.3rem; /* Marge inférieure. */
+}
+
+/* Style pour la section des étoiles à l'intérieur d'une carte de film. */
+.film-card .stars {
+    display: flex; /* Aligne les étoiles et le texte associé. */
+    align-items: center; /* Centre verticalement. */
+    margin-bottom: 0.3rem; /* Marge inférieure. */
+    color: var(--gold-star, #ffc107); /* Couleur des étoiles. */
+    font-size: 0.9em; /* Rend les étoiles un peu plus petites dans les cartes. */
+}
+/* Style pour les icônes d'étoiles Bootstrap dans la carte. */
+.film-card .stars .bi-star-fill {
+    margin-right: 2px; /* Petit espacement à droite de chaque étoile. */
+}
+/* Style pour le nombre de votes affiché à côté des étoiles dans la carte. */
+.film-card .votes-count {
+    font-size: 0.8em; /* Petite taille de police. */
+    color: var(--text-muted-custom, #aaa); /* Couleur de texte atténuée. */
+    margin-left: 0.4rem; /* Marge à gauche pour séparer des étoiles. */
+}
+
+
+/* Style pour le bouton "Détails" ou "Voir fiche" À L'INTÉRIEUR DES CARTES. */
+/* Utilise les classes .btn et .btn-primary de Bootstrap, avec personnalisation. */
+.film-card .btn.btn-primary { 
+    background-color: var(--primary-color, #9340ff); /* Couleur de fond violette. */
+    border-color: var(--primary-color, #9340ff); /* Bordure assortie. */
+    color: white !important; /* Texte en blanc (!important pour surcharger Bootstrap si nécessaire). */
+    font-size: 0.85rem; /* Petite taille de police. */
+    padding: 0.4rem 0.8rem; /* Espacement intérieur pour des boutons plus petits dans les cartes. */
+    margin-top: auto; /* Pousse le bouton en bas du card-body si flex-direction: column est utilisé. */
+    border-radius: 5px; /* Coins arrondis cohérents. */
+    text-transform: uppercase; /* Texte en majuscules. */
+    font-weight: 500; /* Épaisseur de la police. */
+    letter-spacing: 0.5px; /* Léger espacement des lettres. */
+    transition: background-color 0.2s ease, border-color 0.2s ease; /* Animation pour les changements d'état. */
+}
+/* Style au survol du bouton "Détails" dans la carte. */
+.film-card .btn.btn-primary:hover {
+    background-color: var(--primary-hover-color, #7a2ee6); /* Couleur de fond violette plus foncée. */
+    border-color: var(--primary-hover-color, #7a2ee6); /* Bordure assortie. */
+}
+
+/* Styles pour les badges optionnels superposés sur les images des cartes (année, note). */
+.film-card .badge-overlay { 
+    position: absolute; /* Positionné par rapport au conteneur parent (qui doit être position:relative). */
+    top: 10px; /* Distance du haut de l'image. */
+    font-size: 0.8em; /* Petite taille de police. */
+    font-weight: 600; /* semi-bold. */
+    padding: 5px 8px; /* Espacement intérieur. */
+    border-radius: 5px; /* Coins arrondis. */
+    color: white; /* Couleur du texte. */
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.9); /* Ombre portée forte pour la lisibilité sur l'image. */
+    line-height: 1; /* Hauteur de ligne compacte. */
+    z-index: 1; /* Pour s'assurer qu'il est au-dessus de l'image. */
+}
+/* Style spécifique pour le badge de note. */
+.film-card .badge-rating-overlay {
+    right: 10px; /* Positionné à droite. */
+    background-color: rgba(0,0,0,0.7); /* Fond sombre semi-transparent. */
+    color: var(--gold-star, #ffc107); /* Couleur or pour le texte. */
+}
+/* Style pour l'icône étoile dans le badge de note. */
+.film-card .badge-rating-overlay .bi-star-fill {
+    margin-right: 3px; /* Marge à droite de l'icône. */
+    font-size: 0.95em; /* Taille de l'icône. */
+}
+/* Style spécifique pour le badge d'année. */
+.film-card .badge-year-overlay {
+    left: 10px; /* Positionné à gauche. */
+    background-color: rgba(147, 64, 255, 0.8); /* Fond violet semi-transparent. */
+}
+/* --- FIN FILM CARD STYLING --- */
+
+/* Style pour les boutons Bootstrap .btn-primary (utilisés en dehors des cartes, ex: page 404, filmographie). */
+.btn-primary {
+    background-color: var(--primary-color, #9340ff);
+    border-color: var(--primary-color, #9340ff);
+    color: white !important; /* Assure que le texte est blanc. */
+    font-weight: 500;
+    padding: 0.6rem 1.2rem; /* Espacement intérieur, peut être ajusté. */
+    border-radius: 25px;    /* Coins arrondis (style "pilule"). */
+    transition: all 0.3s ease; /* Animation pour tous les changements. */
+    text-transform: uppercase; /* Optionnel : texte en majuscules. */
+    letter-spacing: 0.5px;   /* Optionnel : espacement des lettres. */
+    /* font-size: 1rem; -- Ajustez si différent de la taille par défaut de .btn Bootstrap. */
+}
+/* Style au survol pour .btn-primary. */
+.btn-primary:hover {
+    background-color: var(--primary-hover-color, #7a2ee6); /* Couleur plus foncée. */
+    border-color: var(--primary-hover-color, #7a2ee6);
+    transform: translateY(-2px); /* Léger décalage vers le haut. */
+    box-shadow: 0 4px 10px rgba(147, 64, 255, 0.3); /* Ombre portée violette. */
+}
+
+/* Style pour les boutons Bootstrap avec contour violet (.btn-outline-violet). */
+.btn-outline-violet {
+    color: var(--primary-color, #9340ff); /* Couleur du texte et de la bordure. */
+    border-color: var(--primary-color, #9340ff);
+    background-color: transparent; /* Fond transparent. */
+    font-weight: 500;
+    padding: 0.6rem 1.2rem; /* Même espacement que .btn-primary. */
+    border-radius: 25px;    /* Même forme arrondie. */
+    border-width: 2px; /* Bordure un peu plus épaisse. */
+    transition: all 0.3s ease;
+    text-transform: uppercase; /* Optionnel. */
+    letter-spacing: 0.5px;   /* Optionnel. */
+    /* font-size: 1rem; -- Ajustez si besoin. */
+}
+/* Style au survol pour .btn-outline-violet. */
+.btn-outline-violet:hover {
+    background-color: var(--primary-color, #9340ff); /* Le fond devient violet. */
+    color: white !important; /* Le texte devient blanc. */
+    border-color: var(--primary-color, #9340ff);
+    transform: translateY(-2px); /* Léger décalage. */
+    box-shadow: 0 4px 10px rgba(147, 64, 255, 0.2); /* Ombre portée violette plus subtile. */
+}
+
+
+
+
+/* Styles pour la page de détail (film.html) - à déplacer ici depuis film.html */
+/* Styles spécifiques pour la page de détail d'un film. */
+.film-detail-page .title {
+    /* ... vos styles ... */ /* Espace réservé pour d'éventuels styles spécifiques non couverts globalement. */
+    color: #fff; 
+    font-size: 2.8rem; /* Exemple de taille. */
+    font-family: var(--font-heading, 'Arial Black', Gadget, sans-serif); /* Police de titre. */
+    margin-bottom: 0.5rem; /* Marge inférieure. */
+}
+.film-detail-page .director {
+    font-size: 1.5rem;
+    color: #aaa;
+    margin-bottom: 1.5rem;
+}
+.film-detail-page .director-link {
+    color: #e0e0e0;
+    text-decoration: underline;
+    font-weight: 600;
+}
+.film-detail-page .director-link:hover {
+    color: #9b5cfb; /* Utilise la couleur primaire au survol. */
+}
+.film-detail-page .info-label { /* Étiquettes "Genre:", "Année:", etc. */
+    font-weight: bold;
+    color: #9b5cfb; /* Couleur primaire. */
+}
+.film-detail-page .film-meta-info p { /* Paragraphes contenant les méta-informations. */
+    margin-bottom: 0.6rem;
+    font-size: 1.1em;
+}
+.film-detail-page h5 { /* Sous-titres de section : Évaluation, Résumé, Casting. */
+    color: #9b5cfb; /* Couleur primaire. */
+    font-weight: bold; /* Texte en gras. */
+    margin-top: 2rem; /* Marge supérieure. */
+    margin-bottom: 1rem; /* Marge inférieure. */
+    padding-bottom: 0.5rem; /* Espacement avant la bordure. */
+    border-bottom: 1px solid #9b5cfb33; /* Bordure inférieure subtile. */
+    font-size: 1.7rem; /* Taille de la police. */
+    font-family: var(--font-heading, 'Arial Black', Gadget, sans-serif); /* Police de titre. */
+}
+.film-detail-page .actor-link { /* Liens vers la filmographie des acteurs. */
+    color: #e0e0e0; /* Couleur du lien. */
+    text-decoration: underline; /* Soulignement. */
+    font-weight: 600; /* semi-bold. */
+}
+.film-detail-page .actor-link:hover {
+    color: #9b5cfb; /* Couleur primaire au survol. */
+}
+.film-detail-page .casting ul li { /* Éléments de la liste du casting. */
+    padding: 5px 0; /* Espacement vertical. */
+    font-size: 1.1em; /* Taille de la police. */
+}
+.film-detail-page .poster { /* Affiche sur la page de détail. */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25); /* Ombre portée. */
+    max-width: 300px; /* Largeur maximale. */
+    border: 2px solid #2a3559; /* Bordure. */
+    border-radius: 8px; /* Coins arrondis, cohérents avec les cartes. */
+}
+.film-detail-page .rating .stars .star-icon, /* Si une classe spécifique est utilisée pour l'icône étoile. */
+.film-detail-page .rating .stars .text-warning { /* Si la classe Bootstrap text-warning est utilisée pour la couleur. */
+    font-size: 1.8rem; /* Taille des étoiles, peut être ajustée. */
+}
+.film-detail-page .rating .votes { /* Nombre de votes. */
+     font-size: 1rem;
+     color: #bbb; /* Couleur de texte atténuée. */
+}
+.film-detail-page .resume p { /* Paragraphe du résumé. */
+    line-height: 1.7; /* Hauteur de ligne. */
+    font-size: 1.05em; /* Taille de la police. */
+    color: #ddd; /* Couleur de texte claire. */
+}
+/* Fin des styles pour film.html */
+
+
+/* Styles pour la page de statistiques (statistiques.html) - à déplacer ici */
+/* Styles spécifiques pour la page des statistiques. */
+.stat-section { /* Conteneur pour chaque section de statistiques. */
+    margin-bottom: 3.5rem; /* Marge inférieure. */
+    padding-bottom: 2.5rem; /* Espacement intérieur en bas. */
+    border-bottom: 1px solid #ffffff22; /* Ligne de séparation subtile. */
+}
+.stat-section:last-child { border-bottom: none; } /* Supprime la bordure pour la dernière section. */
+
+.stat-section-title { /* Titre de chaque section de statistiques. */
+    color: #9340ff; /* Couleur primaire. */
+    margin-bottom: 2rem; /* Marge inférieure. */
+    font-size: 2.2rem; /* Taille de la police. */
+    font-weight: 600; /* semi-bold. */
+    text-align: center; /* Texte centré. */
+    font-family: var(--font-heading, 'Arial Black', Gadget, sans-serif); /* Police de titre. */
+}
+/* Le style .stat-film-list .film-card utilisera le .film-card unifié */
+/* Les cartes de films sur cette page utiliseront le style .film-card global. */
+/* Les badges peuvent être stylés avec .badge-overlay comme défini ci-dessus */
+/* Fin des styles pour statistiques.html */
+
+
+/* Styles pour la page de filmographie (person_films.html) - à déplacer ici */
+/* Styles spécifiques pour la page de filmographie d'une personne. */
+.person-page-title { /* Titre de la page (nom de la personne). */
+    color: #9340ff; /* Utiliser la variable --primary-color. */
+    margin-top: 1.5rem; /* Marge supérieure. */
+    margin-bottom: 1rem; /* Marge inférieure. */
+    font-size: 2.5rem; /* Taille de police cohérente avec .page-main-title. */
+    font-weight: 700; /* Texte en gras. */
+    font-family: var(--font-heading, 'Arial Black', Gadget, sans-serif); /* Police de titre. */
+}
+.person-film-count { /* Texte affichant le nombre de films. */
+    color: #ccc; /* Couleur de texte gris clair. */
+    margin-bottom: 2.5rem; /* Marge inférieure. */
+    font-size: 1.1rem; /* Taille de la police. */
+}
+/* Fin des styles pour person_films.html */

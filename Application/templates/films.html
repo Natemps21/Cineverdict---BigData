@@ -1,0 +1,233 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+
+{% block title %}Liste des Films - CinéVerdict{% endblock %} {# Définit le titre de la page pour l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques à la section <head> du HTML. #}
+    {# Les styles d'animation .film-card et .spinner-border sont maintenant dans style.css #}
+    {# Note: Indique que certains styles communs (animation des cartes, spinner) sont dans une feuille de style globale. #}
+    {# Si vous avez des styles spécifiques pour les indicateurs de cette page uniquement : #}
+    <style> {# Styles CSS inline spécifiques pour cette page de liste de films. #}
+        /* Style pour l'indicateur de chargement, spécifique à cette page grâce à l'ID unique. */
+        #loading-indicator-films-page { 
+            text-align: center; /* Centre le contenu. */
+            padding: 20px; /* Espacement intérieur. */
+            display: none; /* Initialement caché, sera affiché par JavaScript. */
+            color: var(--primary-color, #9340ff); /* Couleur du texte (si utilisé pour un message). */
+        }
+        /* Style pour l'icône de chargement (spinner). */
+        #loading-indicator-films-page .spinner-border {
+            width: 3rem; /* Largeur du spinner. */
+            height: 3rem; /* Hauteur du spinner. */
+        }
+        /* Style pour le message de fin de chargement (tous les films chargés), ID unique. */
+        #end-message-films-page { 
+            text-align: center; /* Centre le texte. */
+            padding: 20px; /* Espacement intérieur. */
+            color: var(--text-muted-custom, #aaa); /* Couleur de texte atténuée. */
+            font-style: italic; /* Texte en italique. */
+        }
+        /* Style pour le message d'erreur, ID unique. */
+        #error-message-films-page { 
+             /* Style de base via Bootstrap, vous pouvez surcharger ici */
+             /* Note: Les styles de base pour les alertes Bootstrap sont utilisés, avec possibilité de surcharge. */
+        }
+    </style>
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<div class="container-fluid mt-4"> {# Conteneur Bootstrap fluide avec marge supérieure. #}
+    <h1 class="text-center mb-4 page-main-title">Tous les Films</h1> {# Titre principal de la page. #}
+    
+    {# Indicateur de chargement (spinner et texte). #}
+    <div id="loading-indicator-films-page" class="text-center my-4">
+        <div class="spinner-border text-primary" role="status"> {# Spinner Bootstrap. #}
+            <span class="sr-only">Chargement...</span> {# Texte pour les lecteurs d'écran. #}
+        </div>
+        <p class="mt-2 text-light">Chargement des films...</p> {# Message textuel sous le spinner. #}
+    </div>
+    
+    {# Conteneur pour afficher les messages d'erreur. Initialement caché. #}
+    <div id="error-message-films-page" class="alert alert-warning text-center" role="alert" style="display: none;">
+    </div>
+    
+    {# Conteneur où les cartes de films seront insérées dynamiquement par JavaScript. #}
+    <div id="films-container-films-page" class="row">
+        <!-- Les films seront ajoutés ici dynamiquement par JavaScript -->
+    </div>
+    
+    {# Message affiché lorsque tous les films ont été chargés. Initialement caché. #}
+    <div id="end-message-films-page" class="text-center my-4" style="display: none;">
+        <p class="text-light">Tous les films ont été chargés !</p>
+    </div>
+</div>
+
+<script> {# Bloc de script JavaScript pour la logique de la page. #}
+// Variable globale pour l'URL de l'image par défaut, initialisée par Jinja lors du rendu du template.
+// Permet d'accéder à l'URL d'une image statique depuis JavaScript.
+const DEFAULT_POSTER_URL_FILMS = "{{ url_for('static', filename='images/default_poster.jpg') }}";
+
+// Classe pour gérer le défilement infini sur la page des films.
+// Renommée avec "FilmsPage" pour éviter des conflits si une classe similaire existe sur d'autres pages.
+class InfiniteScrollFilmsPage {
+    constructor() {
+        this.currentPage = 1; // Page actuelle à charger depuis l'API.
+        this.isLoading = false; // Indicateur pour savoir si un chargement est déjà en cours.
+        this.hasMoreFilms = true; // Indicateur pour savoir s'il reste des films à charger.
+        // Récupération des éléments DOM nécessaires, en utilisant les IDs uniques définis dans le HTML.
+        this.filmsContainer = document.getElementById('films-container-films-page');
+        this.loadingIndicator = document.getElementById('loading-indicator-films-page');
+        this.errorMessage = document.getElementById('error-message-films-page');
+        this.endMessage = document.getElementById('end-message-films-page');
+        
+        // Vérification que tous les éléments DOM requis sont présents.
+        if (!this.filmsContainer || !this.loadingIndicator || !this.errorMessage || !this.endMessage) {
+            console.error("InfiniteScrollFilmsPage: Un ou plusieurs éléments DOM sont manquants.");
+            return; // Arrête l'initialisation si un élément manque.
+        }
+        this.init(); // Lance l'initialisation.
+    }
+    
+    init() {
+        this.loadFilms(); // Charge le premier lot de films au démarrage.
+        // Ajoute un écouteur d'événement pour le défilement de la page.
+        window.addEventListener('scroll', () => this.handleScroll());
+    }
+    
+    // Gère l'événement de défilement pour déclencher le chargement de plus de films.
+    handleScroll() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop; // Position de défilement verticale.
+        const windowHeight = window.innerHeight; // Hauteur visible de la fenêtre.
+        const documentHeight = document.documentElement.scrollHeight; // Hauteur totale du document.
+        
+        // Déclenche le chargement si l'utilisateur a scrollé près du bas de la page (à 300px du bas ici).
+        if (scrollTop + windowHeight >= documentHeight - 300) {
+            if (this.hasMoreFilms && !this.isLoading) { // Si il y a plus de films et aucun chargement en cours.
+                this.loadFilms();
+            }
+        }
+    }
+    
+    // Charge les films depuis l'API.
+    async loadFilms() {
+        if (this.isLoading || !this.hasMoreFilms) return; // Ne fait rien si déjà en chargement ou plus de films.
+        
+        this.isLoading = true; // Marque comme en chargement.
+        this.showLoading(); // Affiche l'indicateur de chargement.
+        this.hideError(); // Cache les messages d'erreur précédents.
+        
+        try {
+            // Appel fetch à l'API pour récupérer les films de la page courante.
+            const response = await fetch(`/api/films?page=${this.currentPage}`);
+            const data = await response.json(); // Parse la réponse JSON.
+            
+            if (!response.ok) { // Si la réponse HTTP n'est pas OK.
+                throw new Error(data.error || 'Erreur lors du chargement des films'); // Lance une erreur.
+            }
+            
+            if (data.films && data.films.length > 0) { // Si des films sont retournés.
+                this.renderFilms(data.films); // Affiche les films.
+                this.currentPage = data.page + 1; // Incrémente pour la prochaine page (suppose que l'API renvoie la page actuelle).
+                this.hasMoreFilms = data.has_more; // Met à jour l'indicateur s'il y a plus de films.
+            } else {
+                this.hasMoreFilms = false; // Aucun film retourné, donc plus de films à charger.
+            }
+            
+            // Affiche le message de fin si plus de films et que des films ont déjà été chargés.
+            if (!this.hasMoreFilms && this.filmsContainer.children.length > 0) { 
+                this.showEndMessage();
+            } else if (!this.hasMoreFilms && this.filmsContainer.children.length === 0) { // Si aucun film n'a jamais été chargé.
+                 this.showError('Aucun film trouvé.'); // Affiche un message d'erreur ou "aucun film".
+            }
+            
+        } catch (error) { // Gestion des erreurs de la requête ou du traitement.
+            console.error('Erreur loadFilms:', error);
+            this.showError(error.message || 'Erreur de chargement. Veuillez réessayer.');
+        } finally { // Exécuté que la requête réussisse ou échoue.
+            this.isLoading = false; // Marque comme n'étant plus en chargement.
+            this.hideLoading(); // Cache l'indicateur de chargement.
+        }
+    }
+    
+    // Affiche les films reçus dans le conteneur.
+    renderFilms(films) {
+        films.forEach(film => { // Boucle sur chaque film.
+            const filmElement = this.createFilmElement(film); // Crée l'élément HTML pour le film.
+            this.filmsContainer.appendChild(filmElement); // Ajoute l'élément au conteneur.
+        });
+    }
+    
+    // Crée l'élément HTML (carte) pour un film donné.
+    createFilmElement(film) {
+        const col = document.createElement('div'); // Crée un div pour la colonne Bootstrap.
+        // Utilise la même structure de colonnes que sur l'accueil pour uniformité si désiré, ou celle-ci
+        col.className = 'col-sm-6 col-md-4 col-lg-2 mb-4'; // Classes Bootstrap pour la responsivité.
+        
+        // Récupération des données du film, avec des valeurs par défaut.
+        const posterUrl = film.poster_url || window.DEFAULT_POSTER_URL_FILMS || '/static/images/default_poster.jpg'; // URL du poster.
+        const title = film.name || 'Titre inconnu'; // Titre.
+        const year = film.year || 'N/A'; // Année.
+        const ratingValue = film.ratingValue; // Note (supposée être un float).
+        const ratingCount = film.ratingCount || 0; // Nombre de votes.
+        const imdbId = film.ImdbId; // ID IMDB.
+        
+        // Formatage de la durée.
+        const runtimeText = film.runtime ? `${film.runtime} min` : 'N/A'; 
+        // Si runtime est "XXX min" (chaîne), il faudrait extraire le nombre ici ou s'attendre à `numericRuntimeMinutes`
+        // const runtimeText = film.numericRuntimeMinutes ? `${film.numericRuntimeMinutes} min` : 'N/A';
+
+        // Formatage des genres.
+        let genreText = 'N/A';
+        if (Array.isArray(film.genre) && film.genre.length > 0) {
+            genreText = film.genre.join(', ');
+        } else if (typeof film.genre === 'string' && film.genre) {
+            genreText = film.genre;
+        }
+
+        // Construction du HTML pour la note.
+        let ratingHtml = '<p class="film-info-text"><strong>Note:</strong> N/A</p>';
+        if (ratingValue !== null && ratingValue !== undefined && ratingValue > 0) {
+            ratingHtml = `<p class="film-info-text"><strong>Note:</strong> <i class="bi bi-star-fill" style="color: var(--gold-star, #ffc107);"></i> ${ratingValue.toFixed(1)} ${ratingCount ? '(' + ratingCount + ' votes)' : ''}</p>`;
+        }
+        
+        // Construction du HTML complet de la carte du film.
+        col.innerHTML = `
+            <div class="card film-card h-100">
+                {# L'image pourrait être un lien ou la carte entière #}
+                <a href="/film/${imdbId}"> {# L'image est un lien vers la page de détail du film. #}
+                    <img src="${posterUrl}" class="card-img-top" loading="lazy">
+                </a>
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="/film/${imdbId}">${title}</a> {# Titre également cliquable. #}
+                    </h5>
+                    <p class="film-info-text"><strong>Année:</strong> ${year}</p>
+                    ${ratingHtml} {# Insertion du HTML de la note construit précédemment. #}
+                    <p class="film-info-text"><strong>Durée:</strong> ${runtimeText}</p>
+                    <p class="film-info-text"><strong>Genre(s):</strong> ${genreText}</p>
+                    
+                    ${imdbId ? `<a href="/film/${imdbId}" class="btn btn-sm btn-primary btn-details mt-auto">Détails</a>` : ''} {# Bouton "Détails". #}
+                </div>
+            </div>
+        `;
+        return col; // Retourne l'élément de colonne créé.
+    }
+    
+    // Fonctions utilitaires pour afficher/cacher les indicateurs.
+    showLoading() { this.loadingIndicator.style.display = 'block'; }
+    hideLoading() { this.loadingIndicator.style.display = 'none'; }
+    showError(message) { this.errorMessage.textContent = message; this.errorMessage.style.display = 'block'; }
+    hideError() { this.errorMessage.style.display = 'none'; }
+    showEndMessage() { this.endMessage.style.display = 'block'; }
+}
+
+// Attend que le DOM soit chargé avant d'initialiser le script.
+document.addEventListener('DOMContentLoaded', () => {
+    // Exécute le script de défilement infini seulement si le conteneur de films est présent sur la page.
+    // Cela évite des erreurs si ce script est inclus sur des pages où il n'est pas nécessaire.
+    if (document.getElementById('films-container-films-page')) { 
+        new InfiniteScrollFilmsPage(); // Crée une instance de la classe pour démarrer la fonctionnalité.
+    }
+});
+</script>
+
+{% endblock %}

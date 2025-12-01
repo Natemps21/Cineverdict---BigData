@@ -1,0 +1,185 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+
+{% block title %}Statistiques Cinéma - CinéVerdict{% endblock %} {# Définit le titre de la page pour l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques à la section <head> du HTML. #}
+    {# <link rel="stylesheet" href="{{ url_for('static', filename='statistiques.css') }}"> #} {# Lien vers une feuille de style CSS externe (commenté, les styles sont inline). #}
+    <style> {# Styles CSS inline spécifiques pour cette page de statistiques. #}
+        /* Styles pour chaque section de statistiques (ex: Mieux Notés, Plus Populaires). */
+        .stat-section {
+            margin-bottom: 3.5rem; /* Marge inférieure entre les sections. */
+            padding-bottom: 2.5rem; /* Espacement intérieur en bas. */
+            border-bottom: 1px solid #ffffff22; /* Ligne de séparation subtile entre les sections. */
+        }
+        /* Supprime la bordure et réduit la marge pour la dernière section. */
+        .stat-section:last-child {
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+        }
+        /* Styles pour les titres de chaque section de statistiques. */
+        .stat-section-title {
+            color: var(--primary-color, #9340ff); /* Utilise une variable CSS pour la couleur principale, avec une couleur de repli. */
+            margin-bottom: 2rem; /* Marge inférieure. */
+            font-size: 2rem; /* Taille de la police. */
+            font-weight: 600; /* Épaisseur de la police. */
+            text-align: center; /* Centre le titre. */
+            font-family: var(--font-heading, 'Arial Black', sans-serif); /* Police pour les titres, avec des polices de repli. */
+        }
+        /* .film-card et ses enfants (card-img-top, card-body, card-title, film-info-text, btn-details) */
+        /* sont stylés globalement dans static/style.css */
+        /* Note: Les styles des cartes de film sont supposés être définis dans une feuille de style globale (style.css). */
+    </style>
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<div class="container-fluid mt-4 py-4"> {# Conteneur Bootstrap fluide avec marges et paddings. #}
+    <h1 class="text-center mb-5 page-main-title">Statistiques Cinématographiques</h1> {# Titre principal de la page. #}
+
+    {% if error %} {# Affiche un message d'erreur si la variable 'error' est présente et non vide. #}
+        <div class="alert alert-danger text-center" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <!-- Section : Top Films les Mieux Notés -->
+    {% if stats.top_rated_films %} {# Vérifie si la liste des films mieux notés existe et n'est pas vide. #}
+    <section class="stat-section">
+        <h2 class="stat-section-title">Top {{ stats.top_rated_films|length }} des Films les Mieux Notés</h2> {# Titre de la section, affiche le nombre de films. #}
+        <div class="row"> {# Ligne Bootstrap pour organiser les cartes de films. #}
+            {% for film_item in stats.top_rated_films %} {# Boucle sur chaque film dans la liste des mieux notés. #}
+            {# Utilisation des classes de colonnes du modèle cible, ajustez si besoin #}
+            {# Classes de colonnes Bootstrap pour la responsivité : s'adapte à différentes tailles d'écran. #}
+            <div class="col-sm-6 col-md-4 col-lg-2 mb-4"> 
+                <div class="card film-card h-100"> {# Carte Bootstrap pour afficher les informations du film. h-100 pour une hauteur égale. #}
+                    {# L'image n'est plus un lien si la carte entière l'est, ou si le bouton "Détails" est utilisé #}
+                    {# Affiche le poster du film, ou une image par défaut si l'URL du poster n'est pas disponible. #}
+                    <img src="{{ film_item.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                         class="card-img-top" 
+                         loading="lazy"> {# Attribut loading="lazy" pour optimiser le chargement. #}
+                    <div class="card-body"> {# Corps de la carte contenant les informations textuelles. #}
+                        <h5 class="card-title">{{ film_item.name }}</h5> {# Titre du film. #}
+                        <p class="film-info-text"><strong>Année:</strong> {{ film_item.year or 'N/A' }}</p> {# Année du film, 'N/A' si non disponible. #}
+                        
+                        {% set rating_val = film_item.ratingValue|float(default=0.0) %} {# Convertit la note en nombre flottant, avec 0.0 par défaut. #}
+                        {% if rating_val > 0 %} {# Affiche la note si elle est positive. #}
+                            <p class="film-info-text"><strong>Note:</strong> <i class="bi bi-star-fill" style="color: var(--gold-star, #ffc107);"></i> {{ "%.1f"|format(rating_val) }} {% if film_item.ratingCount %}({{ film_item.ratingCount }} votes){% endif %}</p>
+                        {% else %} {# Si la note n'est pas disponible ou est nulle. #}
+                            <p class="film-info-text"><strong>Note:</strong> N/A</p>
+                        {% endif %}
+                        
+                        {% if film_item.runtime %} {# Affiche la durée si disponible. #}
+                            <p class="film-info-text"><strong>Durée:</strong> {{ film_item.runtime }} min</p>
+                        {% endif %}
+
+                        {% if film_item.genre %} {# Affiche le(s) genre(s) si disponible(s). #}
+                            <p class="film-info-text"><strong>Genre(s):</strong> 
+                                {% if film_item.genre is iterable and film_item.genre is not string %} {# Gère le cas où 'genre' est une liste. #}
+                                    {{ film_item.genre|join(', ') }} {# Joint les éléments de la liste avec une virgule. #}
+                                {% else %} {# Si 'genre' est une simple chaîne de caractères. #}
+                                    {{ film_item.genre }}
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                        
+                        {% if film_item.ImdbId %} {# Affiche un bouton "Détails" si l'ID IMDB est disponible. #}
+                            <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="btn btn-sm btn-primary btn-details mt-auto">Détails</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %} {# Fin de la boucle sur les films mieux notés. #}
+        </div>
+    </section>
+    {% endif %} {# Fin de la condition pour les films mieux notés. #}
+
+    <!-- Section : Top Films les Plus Populaires -->
+    {% if stats.most_popular_films %} {# Vérifie si la liste des films les plus populaires existe. #}
+    <section class="stat-section">
+        <h2 class="stat-section-title">Top {{ stats.most_popular_films|length }} des Films les Plus Votés</h2> {# Titre de la section. #}
+        <div class="row">
+            {% for film_item in stats.most_popular_films %} {# Boucle sur chaque film populaire. #}
+            <div class="col-sm-6 col-md-4 col-lg-2 mb-4"> {# Structure de carte identique à la section précédente. #}
+                <div class="card film-card h-100">
+                    <img src="{{ film_item.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                         class="card-img-top" 
+                         loading="lazy">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ film_item.name }}</h5>
+                        <p class="film-info-text"><strong>Année:</strong> {{ film_item.year or 'N/A' }}</p>
+                        
+                        {% set rating_val = film_item.ratingValue|float(default=0.0) %}
+                        {% if rating_val > 0 %}
+                            <p class="film-info-text"><strong>Note:</strong> <i class="bi bi-star-fill" style="color: var(--gold-star, #ffc107);"></i> {{ "%.1f"|format(rating_val) }} {% if film_item.ratingCount %}({{ film_item.ratingCount }} votes){% endif %}</p>
+                        {% else %}
+                            <p class="film-info-text"><strong>Note:</strong> N/A</p>
+                        {% endif %}
+                        
+                        {% if film_item.runtime %}
+                            <p class="film-info-text"><strong>Durée:</strong> {{ film_item.runtime }} min</p>
+                        {% endif %}
+
+                        {% if film_item.genre %}
+                            <p class="film-info-text"><strong>Genre(s):</strong> 
+                                {% if film_item.genre is iterable and film_item.genre is not string %}
+                                    {{ film_item.genre|join(', ') }}
+                                {% else %}
+                                    {{ film_item.genre }}
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                        {% if film_item.ImdbId %}
+                            <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="btn btn-sm btn-primary btn-details mt-auto">Détails</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %} {# Fin de la boucle sur les films populaires. #}
+        </div>
+    </section>
+    {% endif %} {# Fin de la condition pour les films populaires. #}
+
+    <!-- Section : Top Films par Genre -->
+    {% if stats.top_by_genre %} {# Vérifie si des données de top films par genre existent. #}
+        {% for genre_name, film_list in stats.top_by_genre.items() %} {# Boucle sur chaque genre et sa liste de films. #}
+            {% if film_list %} {# Vérifie si la liste de films pour ce genre n'est pas vide. #}
+            <section class="stat-section">
+                <h2 class="stat-section-title">Top {{ film_list|length }} - Genre {{ genre_name }}</h2> {# Titre de la section, incluant le nom du genre. #}
+                <div class="row">
+                    {% for film_item in film_list %} {# Boucle sur chaque film dans la liste du genre actuel. #}
+                    {# Modèle de colonne : 6 films par ligne sur lg et xl (col-lg-2 et col-xl-2 => 12/2 = 6) #}
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 col-xl-2 mb-4"> {# Classes de colonnes pour la responsivité, 6 films par ligne sur les grands écrans. #}
+                        <div class="card film-card h-100"> {# Structure de carte identique. #}
+                            <img src="{{ film_item.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                                 class="card-img-top" 
+                                 loading="lazy">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ film_item.name }}</h5>
+                                <p class="film-info-text"><strong>Année:</strong> {{ film_item.year or 'N/A' }}</p>
+                                
+                                {% set rating_val = film_item.ratingValue|float(default=0.0) %}
+                                {% if rating_val > 0 %}
+                                    <p class="film-info-text"><strong>Note:</strong> <i class="bi bi-star-fill" style="color: var(--gold-star, #ffc107);"></i> {{ "%.1f"|format(rating_val) }} {% if film_item.ratingCount %}({{ film_item.ratingCount }} votes){% endif %}</p>
+                                {% else %}
+                                    <p class="film-info-text"><strong>Note:</strong> N/A</p>
+                                {% endif %}
+
+                                {% if film_item.runtime %}
+                                    <p class="film-info-text"><strong>Durée:</strong> {{ film_item.runtime }} min</p>
+                                {% endif %}
+
+                                {# Pas besoin d'afficher le genre ici car il est dans le titre de la section #}
+                                {# Note: Le genre n'est pas répété ici car il est déjà indiqué dans le titre de la section. #}
+                                
+                                {% if film_item.ImdbId %}
+                                    <a href="{{ url_for('afficher_film', imdb_id=film_item.ImdbId) }}" class="btn btn-sm btn-primary btn-details mt-auto">Détails</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %} {# Fin de la boucle sur les films du genre actuel. #}
+                </div>
+            </section>
+            {% endif %} {# Fin de la condition si la liste de films pour le genre n'est pas vide. #}
+        {% endfor %} {# Fin de la boucle sur les genres. #}
+    {% endif %} {# Fin de la condition pour les top films par genre. #}
+
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+/* static/accueil.css */
+
+/* Styles pour la section "hero" (la grande bannière en haut de la page d'accueil) */
+.accueil-hero {
+    /* Définit une image de fond avec un dégradé semi-transparent par-dessus pour améliorer la lisibilité du texte. */
+    /* Option 1: Image de fond statique directement dans le CSS. */
+    background: linear-gradient(rgba(13, 15, 31, 0.85), rgba(13, 15, 31, 0.98)), url("../images/background_cinema.jpg");
+    /* Option 2: Utilisation d'une variable CSS (si définie ailleurs, par exemple dans base.html ou un fichier CSS global).
+    background: linear-gradient(rgba(13, 15, 31, 0.85), rgba(13, 15, 31, 0.98)), var(--hero-bg-image);
+    */
+    background-size: cover; /* Assure que l'image de fond couvre toute la zone, en la coupant si nécessaire. */
+    background-position: center center; /* Centre l'image de fond. */
+    padding: 5rem 0; /* Espacement intérieur vertical. */
+    color: #fff; /* Couleur du texte par défaut pour cette section. */
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.6); /* Ombre portée sur le texte pour le détacher du fond. */
+    margin-bottom: 3rem; /* Marge inférieure pour espacer la section hero du contenu suivant. */
+}
+
+/* Le .accueil-hero .container n'a plus besoin de display:block car le .container global n'est plus flex */
+/* Note: Indique un changement potentiel dans la structure HTML ou les styles globaux de .container. */
+
+/* Style du titre principal dans la section hero. */
+.accueil-title {
+    font-weight: 700; /* Texte en gras. */
+    color: #9340ff; /* Couleur violette distinctive. */
+    margin-bottom: 0.75rem; /* Marge inférieure. */
+}
+
+/* Style du sous-titre dans la section hero. */
+.accueil-subtitle {
+    font-size: 1.6rem; /* Taille de la police. */
+    color: #f0f0f0; /* Couleur de texte légèrement plus claire que le blanc pur. */
+    margin-bottom: 1.75rem; /* Marge inférieure. */
+    line-height: 1.4; /* Hauteur de ligne pour une meilleure lisibilité. */
+}
+
+/* Style pour la ligne horizontale (séparateur) dans la section hero. */
+.accueil-hr {
+    border-top: 1px solid rgba(147, 64, 255, 0.4); /* Bordure supérieure avec une couleur violette subtile et transparente. */
+    width: 50%; /* Largeur de la ligne. */
+    margin-top: 1.5rem; /* Marge supérieure. */
+    margin-bottom: 1.5rem; /* Marge inférieure. */
+    margin-left: auto; /* Centre la ligne horizontalement. */
+    margin-right: auto; /* Centre la ligne horizontalement. */
+}
+
+/* Style pour le texte de description dans la section hero. */
+.accueil-description {
+    font-size: 1.15rem; /* Taille de la police. */
+    color: #ddd; /* Couleur de texte gris clair. */
+    max-width: 750px; /* Largeur maximale pour une meilleure lisibilité des longs paragraphes. */
+    margin-left: auto; /* Centre le bloc de texte horizontalement. */
+    margin-right: auto; /* Centre le bloc de texte horizontalement. */
+    margin-bottom: 2.5rem; /* Marge inférieure. */
+    line-height: 1.6; /* Hauteur de ligne. */
+}
+
+/* Conteneur pour les boutons d'appel à l'action (CTA). */
+.accueil-cta-buttons {
+    /* Le parent .container.text-center s'occupe déjà de centrer les boutons inline-block */
+    /* Note: Suppose que le conteneur parent a la classe "text-center" pour centrer les boutons. */
+}
+
+/* Styles communs aux deux boutons d'appel à l'action. */
+.accueil-cta-button,
+.accueil-cta-button-secondary {
+    font-size: 1.1rem; /* Taille de la police. */
+    padding: 0.8rem 1.8rem; /* Espacement intérieur augmenté. */
+    margin: 0.5rem; /* Marge extérieure pour espacer les boutons s'ils sont sur la même ligne. */
+    border-radius: 30px; /* Coins très arrondis pour un aspect "pilule". */
+    transition: all 0.3s ease; /* Animation douce pour tous les changements de propriétés. */
+    font-weight: 500; /* Épaisseur de la police. */
+    text-transform: uppercase; /* Optionnel: Met le texte des boutons en majuscules. */
+    letter-spacing: 0.5px; /* Optionnel: Léger espacement entre les lettres. */
+}
+
+/* Style spécifique pour le bouton d'appel à l'action principal. */
+.accueil-cta-button {
+    background-color: #9340ff; /* Couleur de fond violette. */
+    border-color: #9340ff; /* Couleur de bordure assortie. */
+}
+/* Style au survol du bouton principal. */
+.accueil-cta-button:hover {
+    background-color: #7a2ee6; /* Couleur de fond légèrement plus foncée. */
+    border-color: #7a2ee6; /* Couleur de bordure assortie. */
+    transform: translateY(-2px); /* Léger décalage vers le haut pour un effet de "soulèvement". */
+    box-shadow: 0 4px 15px rgba(147, 64, 255, 0.35); /* Ombre portée plus prononcée. */
+}
+
+/* Style spécifique pour le bouton d'appel à l'action secondaire (contour). */
+.accueil-cta-button-secondary {
+    border-width: 2px; /* Bordure plus épaisse. */
+    border-color: #fff; /* Couleur de bordure blanche. */
+    color: #fff; /* Couleur du texte blanche. */
+}
+/* Style au survol du bouton secondaire. */
+.accueil-cta-button-secondary:hover {
+    background-color: #fff; /* Fond devient blanc. */
+    color: #101728; /* Couleur du texte devient sombre (pour contraster avec le fond blanc). */
+    transform: translateY(-2px); /* Effet de soulèvement. */
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.25); /* Ombre portée blanche subtile. */
+}
+
+/* Classe pour les sections de contenu sous la section hero (ex: "À la une"). */
+.content-section { 
+    padding-top: 2rem; /* Espacement intérieur en haut. */
+    padding-bottom: 2rem; /* Espacement intérieur en bas. */
+}
+
+/* Style pour les titres des sections de contenu (ex: "Films à la Une"). */
+.section-title {
+    color: #eee; /* Couleur de texte gris très clair. */
+    font-weight: 600; /* Épaisseur de la police. */
+    font-size: 2.2rem; /* Taille de la police. */
+    margin-bottom: 2.5rem; /* Marge inférieure. */
+    position: relative; /* Permet de positionner le pseudo-élément ::after. */
+    padding-bottom: 0.75rem; /* Espacement en bas pour laisser de la place au soulignement. */
+}
+/* Pseudo-élément pour créer un soulignement décoratif sous le titre de section. */
+.section-title::after {
+    content: ''; /* Nécessaire pour que le pseudo-élément s'affiche. */
+    position: absolute; /* Positionné par rapport au .section-title. */
+    bottom: 0; /* Aligné en bas du .section-title (après le padding-bottom). */
+    left: 50%; /* Commence au milieu. */
+    transform: translateX(-50%); /* Centre le soulignement horizontalement. */
+    width: 100px; /* Largeur du soulignement. */
+    height: 4px;  /* Épaisseur du soulignement. */
+    background-color: #9340ff; /* Couleur violette du soulignement. */
+    border-radius: 2px; /* Coins arrondis pour le soulignement. */
+}
+
+/* Styles pour les cartes de films spécifiques à la page d'accueil. */
+.accueil-film-card {
+    background-color: #101728; /* Couleur de fond sombre pour la carte. */
+    border: 1px solid transparent; /* Bordure transparente par défaut (sera visible au survol). */
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; /* Animations douces. */
+    border-radius: 10px; /* Coins arrondis (doit correspondre aux styles globaux de .film-card si existants). */
+}
+
+/* Effets au survol pour les cartes de film de l'accueil. */
+.accueil-film-card:hover {
+    transform: translateY(-6px) scale(1.03); /* Effet de soulèvement et léger zoom plus marqué. */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5); /* Ombre portée plus prononcée. */
+    border-color: #9340ff; /* Fait apparaître une bordure violette. */
+}
+
+/* Style pour les images (posters) dans les cartes de film de l'accueil. */
+.accueil-film-card img,
+.accueil-film-card .card-img-top { /* S'applique à l'élément img directement ou via la classe Bootstrap .card-img-top. */
+    height: 260px; /* Hauteur fixe pour les images. */
+    object-fit: cover; /* Assure que l'image couvre la zone sans se déformer. */
+    border-bottom: none; /* Supprime une éventuelle bordure inférieure sous l'image. */
+    /* Les coins arrondis sont gérés par .film-card avec overflow:hidden */
+    /* Note: Si .accueil-film-card a overflow:hidden, les coins de l'image seront masqués. */
+}
+
+/* Style pour le corps (zone de texte) des cartes de film de l'accueil. */
+.accueil-film-card-body {
+    padding: 0.8rem; /* Espacement intérieur. */
+    text-align: center; /* Centre le texte. */
+    background-color: #101728; /* Assure que le fond du corps est le même que celui de la carte. */
+    border-bottom-left-radius: 10px; /* Arrondit les coins inférieurs du corps de la carte. */
+    border-bottom-right-radius: 10px; /* Nécessaire si l'image ne couvre pas ces coins. */
+}
+
+/* Style pour le titre du film dans les cartes de l'accueil. */
+.accueil-film-title {
+    font-size: 0.95rem; /* Taille de la police. */
+    font-weight: 600; /* Épaisseur de la police. */
+    margin-bottom: 0; /* Supprime la marge inférieure par défaut. */
+    min-height: 2.8em; /* Hauteur minimale pour aider à aligner les titres (environ 2 lignes de texte). */
+    display: flex; /* Utilise flexbox pour le centrage vertical du titre. */
+    align-items: center; /* Centre verticalement le contenu. */
+    justify-content: center; /* Centre horizontalement le contenu. */
+}
+/* Style pour le lien du titre du film. */
+.accueil-film-title a {
+    color: #e0e0e0; /* Couleur du texte (lien). */
+    text-decoration: none; /* Supprime le soulignement par défaut des liens. */
+}
+/* Style au survol du lien du titre. */
+.accueil-film-title a:hover {
+    color: #9340ff; /* Change la couleur en violet au survol. */
+}

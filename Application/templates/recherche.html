@@ -1,0 +1,216 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+
+{% block title %}Recherche Avancée - CinéVerdict{% endblock %} {# Définit le titre de la page pour l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques à la section <head> du HTML. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='recherche.css') }}"> {# Lien vers la feuille de style CSS externe spécifique à la page de recherche. #}
+    <style> {# Styles CSS inline spécifiques pour la pagination sur cette page. #}
+        /* Styles pour la pagination (vous pouvez les mettre dans recherche.css) */
+        /* Note: Suggère que ces styles pourraient être déplacés dans recherche.css pour une meilleure organisation. */
+        /* Conteneur principal pour les boutons de pagination. */
+        .pagination-container {
+            display: flex; /* Utilise flexbox pour aligner les boutons. */
+            justify-content: center; /* Centre les boutons horizontalement. */
+            align-items: center; /* Centre les boutons verticalement (utile si hauteurs différentes). */
+            margin-top: 20px; /* Marge supérieure. */
+            margin-bottom: 20px; /* Marge inférieure. */
+        }
+        /* Style commun pour les boutons de pagination et les spans (ex: "..."). */
+        .pagination-container button, .pagination-container span {
+            margin: 0 5px; /* Marge horizontale entre les éléments. */
+            padding: 8px 12px; /* Espacement intérieur. */
+            border: 1px solid #ddd; /* Bordure. */
+            background-color: #f8f9fa; /* Couleur de fond claire. */
+            color: #007bff; /* Couleur du texte (bleu Bootstrap par défaut). */
+            cursor: pointer; /* Curseur en forme de main. */
+            border-radius: 4px; /* Coins arrondis. */
+        }
+        /* Style pour les boutons de pagination désactivés (ex: "Précédent" sur la première page). */
+        .pagination-container button:disabled {
+            color: #6c757d; /* Couleur de texte grisée. */
+            cursor: not-allowed; /* Curseur indiquant une action non permise. */
+            background-color: #e9ecef; /* Fond plus terne. */
+        }
+        /* Style pour le bouton de la page actuellement active. */
+        .pagination-container button.active {
+            background-color: #007bff; /* Couleur de fond distinctive. */
+            color: white; /* Couleur du texte. */
+            border-color: #007bff; /* Couleur de bordure assortie. */
+        }
+        /* Style pour les spans d'information dans la pagination (ex: "Page X / Y" ou "..."). */
+        .pagination-container .page-info {
+            border: none; /* Pas de bordure. */
+            background: none; /* Pas de fond. */
+            color: var(--text-color, #333); /* Couleur du texte (peut s'adapter au thème). */
+        }
+    </style>
+{% endblock %}
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<!-- Bouton Menu Burger -->
+{# Bouton flottant pour ouvrir/fermer le panneau des filtres sur les petits écrans ou en permanence. #}
+<button class="burger-menu" id="burgerMenu">
+    <span></span> {# Barre 1 du burger. #}
+    <span></span> {# Barre 2 du burger. #}
+    <span></span> {# Barre 3 du burger. #}
+</button>
+
+<!-- Sidebar des filtres -->
+{# Panneau latéral contenant tous les filtres de recherche. #}
+<div class="filter-sidebar" id="filterSidebar">
+    <div class="filters-content"> {# Conteneur interne pour permettre le défilement du contenu des filtres. #}
+        <h5 class="movie-search-title">Recherche Film</h5> {# Titre pour la recherche par titre. #}
+        <div class="search-input-group">
+            <input type="text" id="titleSearch" class="form-control" placeholder="Titre du film..."> {# Champ de saisie pour le titre. #}
+        </div>
+
+        <h5 class="realisateur-search-title">Réalisateur</h5> {# Titre pour la recherche par réalisateur. #}
+        <div class="search-input-group">
+            <input type="text" id="directorSearch" class="form-control" placeholder="Nom du réalisateur..."> {# Champ de saisie pour le réalisateur. #}
+        </div>
+
+        <h5 class="filter-subtitle">Filtres</h5> {# Sous-titre pour la section des filtres avancés. #}
+
+        <div class="filter-section"> {# Section pour le filtre par genre. #}
+            <h6 class="filter-title">Genres</h6>
+            <div class="genre-buttons" id="genreButtons"> {# Conteneur pour les boutons de sélection de genre. #}
+                {# Liste des boutons de genre, chaque bouton a un attribut data-genre avec la valeur du genre. #}
+                <button data-genre="Action">Action</button>
+                <button data-genre="Comedy">Comédie</button>
+                <button data-genre="Drama">Drame</button>
+                <button data-genre="Horror">Horreur</button>
+                <button data-genre="Sci-Fi">SF</button>
+                <button data-genre="Thriller">Thriller</button>
+                <button data-genre="Adventure">Aventure</button>
+                <button data-genre="Animation">Animation</button>
+                <button data-genre="Fantasy">Fantastique</button>
+                <button data-genre="Romance">Romance</button>
+            </div>
+        </div>
+
+        <!-- FILTRE D'ANNÉE (RANGE SLIDER) -->
+        <div class="filter-section year-range-filter"> {# Section pour le filtre par année de production. #}
+            <h6 class="filter-title">Année de Production</h6>
+            <label class="filter-toggle-switch"> {# Interrupteur pour activer/désactiver ce filtre. #}
+                <input type="checkbox" id="yearFilterToggle">
+                <span class="switch-slider"></span>
+                <span>Activer le filtre d'année</span>
+            </label>
+            <div class="slider-container-generic" id="yearSliderContainer"> {# Conteneur pour le slider de plage d'années. #}
+                <div class="slider-track"> {# Piste du slider. #}
+                    <div class="slider-range-fill" id="yearSliderRangeFill"></div> {# Remplissage entre les deux curseurs. #}
+                </div>
+                <input type="range" id="minYearSlider" class="slider-input-generic" min="1950" step="1"> {# Curseur pour l'année minimale. #}
+                <input type="range" id="maxYearSlider" class="slider-input-generic" min="1950" step="1"> {# Curseur pour l'année maximale. #}
+                
+                <div class="slider-values-display-generic"> {# Affichage des valeurs sélectionnées. #}
+                    De <span id="minYearDisplay">1950</span> à <span id="maxYearDisplay">2024</span>
+                </div>
+                <div class="slider-labels-generic"> {# Étiquettes pour les bornes min/max du slider. #}
+                    <span>1950</span>
+                    <span id="currentYearLabel">2024</span> {# L'année max sera mise à jour par JS. #}
+                </div>
+            </div>
+        </div>
+        <!-- FIN FILTRE D'ANNÉE -->
+
+        <!-- FILTRE DE DURÉE (RANGE SLIDER) -->
+        <div class="filter-section duration-range-filter"> {# Section pour le filtre par durée. #}
+            <h6 class="filter-title">Durée (minutes)</h6>
+            <label class="filter-toggle-switch"> {# Interrupteur pour activer/désactiver ce filtre. #}
+                <input type="checkbox" id="durationFilterToggle">
+                <span class="switch-slider"></span>
+                <span>Activer le filtre de durée</span>
+            </label>
+            <div class="slider-container-generic" id="durationSliderContainer"> {# Conteneur pour le slider de plage de durées. #}
+                <div class="slider-track">
+                    <div class="slider-range-fill" id="durationSliderRangeFill"></div>
+                </div>
+                <input type="range" id="minDurationSlider" class="slider-input-generic" min="0" max="300" step="5"> {# Curseur pour la durée minimale. #}
+                <input type="range" id="maxDurationSlider" class="slider-input-generic" min="0" max="300" step="5"> {# Curseur pour la durée maximale. #}
+                
+                <div class="slider-values-display-generic"> {# Affichage des durées sélectionnées. #}
+                    De <span id="minDurationDisplay">0</span> min à <span id="maxDurationDisplay">300</span> min
+                </div>
+                <div class="slider-labels-generic"> {# Étiquettes pour les bornes min/max du slider de durée. #}
+                    <span>0 min</span>
+                    <span id="maxConfigurableDurationLabel">300 min</span>
+                </div>
+            </div>
+        </div>
+        <!-- FIN FILTRE DE DURÉE -->
+
+        <div class="filter-section"> {# Section pour le filtre par note minimale. #}
+            <h6 class="filter-title">Évaluation minimum</h6>
+            <div class="star-rating" id="minRating"> {# Conteneur pour la sélection de note par étoiles. #}
+                {# Inputs radio pour chaque note possible (de 1 à 10 étoiles), stylisés pour ressembler à des étoiles cliquables. #}
+                <input type="radio" id="star10" name="rating" value="10"><label for="star10" class="bi bi-star-fill" title="10 étoiles"></label>
+                <input type="radio" id="star9" name="rating" value="9"><label for="star9" class="bi bi-star-fill" title="9 étoiles"></label>
+                <input type="radio" id="star8" name="rating" value="8"><label for="star8" class="bi bi-star-fill" title="8 étoiles"></label>
+                <input type="radio" id="star7" name="rating" value="7"><label for="star7" class="bi bi-star-fill" title="7 étoiles"></label>
+                <input type="radio" id="star6" name="rating" value="6"><label for="star6" class="bi bi-star-fill" title="6 étoiles"></label>
+                <input type="radio" id="star5" name="rating" value="5"><label for="star5" class="bi bi-star-fill" title="5 étoiles"></label>
+                <input type="radio" id="star4" name="rating" value="4"><label for="star4" class="bi bi-star-fill" title="4 étoiles"></label>
+                <input type="radio" id="star3" name="rating" value="3"><label for="star3" class="bi bi-star-fill" title="3 étoiles"></label>
+                <input type="radio" id="star2" name="rating" value="2"><label for="star2" class="bi bi-star-fill" title="2 étoiles"></label>
+                <input type="radio" id="star1" name="rating" value="1"><label for="star1" class="bi bi-star-fill" title="1 étoile"></label>
+            </div>
+        </div>
+
+        <!-- NOUVEAU: Filtre Nombre Minimum de Votes -->
+        <div class="filter-section"> {# Section pour le filtre par nombre minimum de votes. #}
+            <h6 class="filter-title">Nb. votes minimum</h6>
+            <div class="search-input-group"> {# Réutilisation de la classe pour un style cohérent. #}
+                <input type="number" id="minRatingCount" class="form-control" placeholder="Ex: 1000" min="0"> {# Champ de saisie numérique. #}
+            </div>
+        </div>
+        <!-- FIN NOUVEAU Filtre -->
+
+
+        <h5 class="filter-subtitle">Trier par</h5> {# Sous-titre pour la section des options de tri. #}
+        <div class="filter-section"> {# Section pour le tri par nom. #}
+            <h6 class="filter-title">Nom</h6>
+            <div class="sort-by-options" id="sortAz"> {# Options de tri alphabétique. #}
+                <input type="radio" id="az_none" name="sort_az_option" value="" checked><label for="az_none">Aucun</label>
+                <input type="radio" id="az_asc" name="sort_az_option" value="asc"><label for="az_asc">A-Z <i class="bi bi-sort-alpha-down"></i></label>
+                <input type="radio" id="az_desc" name="sort_az_option" value="desc"><label for="az_desc">Z-A <i class="bi bi-sort-alpha-up-alt"></i></label>
+            </div>
+        </div>
+
+        <div class="filter-section"> {# Section pour le tri par année. #}
+            <h6 class="filter-title">Année</h6>
+            <div class="sort-by-options" id="sortYear"> {# Options de tri par année. #}
+                <input type="radio" id="year_none" name="sort_year_option" value="" checked><label for="year_none">Aucun</label>
+                <input type="radio" id="year_asc" name="sort_year_option" value="asc"><label for="year_asc">Plus récent <i class="bi bi-sort-numeric-down"></i></label>
+                <input type="radio" id="year_desc" name="sort_year_option" value="desc"><label for="year_desc">Plus ancien <i class="bi bi-sort-numeric-up-alt"></i></label>
+            </div>
+        </div>
+
+        <div class="filter-section"> {# Section pour le tri par durée. #}
+            <h6 class="filter-title">Durée</h6>
+            <div class="sort-by-options" id="sortDuration"> {# Options de tri par durée. #}
+                <input type="radio" id="duration_none" name="sort_duration_option" value="" checked><label for="duration_none">Aucun</label>
+                <input type="radio" id="duration_asc" name="sort_duration_option" value="asc"><label for="duration_asc">Plus court <i class="bi bi-sort-down"></i></label>
+                <input type="radio" id="duration_desc" name="sort_duration_option" value="desc"><label for="duration_desc">Plus long <i class="bi bi-sort-up"></i></label>
+            </div>
+        </div>
+    </div> 
+    <button id="validateFiltersButton">Appliquer les filtres</button> {# Bouton pour soumettre les filtres sélectionnés. #}
+</div>
+
+{# Conteneur principal pour afficher les résultats de la recherche. #}
+<div class="movie-results" id="movieResultsContainer">
+    <h3 id="resultsCount" class="text-center fw-bold">Appliquez des filtres pour voir les résultats.</h3> {# Message initial ou affichage du nombre de résultats. #}
+    <div class="row" id="movieCardsRow"> {# Ligne où les cartes de films seront insérées dynamiquement. #}
+        <!-- Les cartes de films seront insérées ici -->
+    </div>
+    <!-- NOUVEAU: Conteneur pour la pagination -->
+    <div class="pagination-container" id="paginationContainer"> {# Conteneur où les contrôles de pagination seront générés par JavaScript. #}
+        <!-- Les contrôles de pagination seront insérés ici par JavaScript -->
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %} {# Bloc pour ajouter des scripts JavaScript spécifiques à cette page. #}
+    <script src="{{ url_for('static', filename='recherche.js') }}" defer></script> {# Lien vers le fichier JavaScript externe qui gère la logique de cette page. 'defer' pour exécuter après l'analyse du HTML. #}
+{% endblock %}

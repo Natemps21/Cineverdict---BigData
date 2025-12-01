@@ -1,0 +1,223 @@
+{% extends "base.html" %} {# Ce template hérite de la structure de base définie dans "base.html". #}
+
+{% block title %}{{ film['name'] }} - CinéVerdict{% endblock %} {# Définit le titre de la page en utilisant le nom du film, visible dans l'onglet du navigateur. #}
+
+{% block head_extra %} {# Bloc pour ajouter des éléments spécifiques dans la section <head> du HTML. #}
+<style> {# Styles CSS inline spécifiques pour la page de détail du film. #}
+    /* Style pour le conteneur principal de la page de détail. */
+    .film-detail-page .title { 
+        color: #fff; /* Couleur du titre du film. */
+        margin-bottom: 0.25rem; /* Marge inférieure. */
+        font-family: var(--font-heading, 'Arial Black', sans-serif); /* Utilise la police de titre globale si définie, sinon Arial Black. */
+        font-size: 2.8rem; /* Taille de la police du titre. */
+    }
+    /* Style pour le nom du réalisateur. */
+    .film-detail-page .director { 
+        margin-bottom: 1.5rem; /* Marge inférieure. */
+        font-size: 1.5rem; /* Taille de la police. */
+        color: var(--text-muted-custom, #aaa); /* Couleur de texte atténuée. */
+    }
+    /* Style pour le lien cliquable du nom du réalisateur. */
+    .film-detail-page .director-link {
+        color: #e0e0e0; /* Couleur du lien. */
+        text-decoration: underline; /* Souligne le lien. */
+        font-weight: 600; /* Texte en semi-gras. */
+    }
+    /* Style au survol du lien du réalisateur. */
+    .film-detail-page .director-link:hover {
+        color: var(--primary-color, #9b5cfb); /* Change la couleur en couleur principale au survol. */
+    }
+    /* Style pour les étiquettes d'information (ex: "Genre:", "Année:"). */
+    .film-detail-page .info-label { 
+        font-weight: bold; /* Texte en gras. */
+        color: var(--primary-color, #9b5cfb); /* Couleur principale. */
+        margin-right: 5px; /* Petit espace après l'étiquette. */
+    }
+    /* Style pour les paragraphes contenant les méta-informations du film. */
+    .film-detail-page .film-meta-info p {
+        margin-bottom: 0.6rem; /* Espace entre chaque ligne d'information. */
+        font-size: 1.1em; /* Taille de la police. */
+        line-height: 1.5; /* Hauteur de ligne pour la lisibilité. */
+    }
+    /* Style pour les titres de section (Évaluation, Résumé, Casting). */
+    .film-detail-page h5 {
+        color: var(--primary-color, #9b5cfb); /* Couleur principale. */
+        font-family: var(--font-heading, 'Arial Black', sans-serif); /* Police de titre. */
+        font-weight: 600; /* Épaisseur de la police. */
+        margin-top: 2rem; /* Marge supérieure pour espacer les sections. */
+        margin-bottom: 1rem; /* Marge inférieure. */
+        padding-bottom: 0.5rem; /* Espacement en bas avant la bordure. */
+        border-bottom: 1px solid rgba(147, 64, 255, 0.3); /* Ligne de séparation subtile. */
+        font-size: 1.7rem; /* Taille de la police du titre de section. */
+    }
+    /* Style pour les liens cliquables des noms d'acteurs. */
+    .film-detail-page .actor-link { 
+        color: #e0e0e0; /* Couleur du lien. */
+        text-decoration: underline; /* Souligne le lien. */
+        font-weight: 600; /* Texte en semi-gras. */
+    }
+    /* Style au survol du lien de l'acteur. */
+    .film-detail-page .actor-link:hover {
+        color: var(--primary-color, #9b5cfb); /* Change la couleur au survol. */
+    }
+    /* Style pour les éléments de la liste du casting. */
+    .film-detail-page .casting ul li {
+        padding: 5px 0; /* Espacement vertical. */
+        font-size: 1.1em; /* Taille de la police. */
+        line-height: 1.5; /* Hauteur de ligne. */
+    }
+    /* Style pour l'image du poster du film. */
+    .film-detail-page .poster {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3); /* Ombre portée pour un effet de profondeur. */
+        max-width: 300px; /* Largeur maximale de l'affiche. */
+        border-radius: 8px; /* Coins arrondis. */
+        border: 2px solid #2a3559; /* Bordure subtile. */
+    }
+    /* Style pour les étoiles de la note. */
+    .film-detail-page .rating .stars .star { 
+        font-size: 1.8rem; /* Taille des étoiles. */
+    }
+    /* Style pour le texte du nombre de votes. */
+    .film-detail-page .rating .votes {
+         font-size: 1rem; /* Taille de la police. */
+         color: var(--text-muted-custom, #bbb); /* Couleur de texte atténuée. */
+    }
+    /* Style pour le paragraphe du résumé. */
+    .film-detail-page .resume p { /* Assurer que le résumé est bien dans un <p> */
+        line-height: 1.7; /* Hauteur de ligne. */
+        font-size: 1.05em; /* Taille de la police. */
+        color: var(--text-light, #ddd); /* Couleur de texte claire. */
+    }
+    /* Style pour le conteneur des boutons d'action en bas de page. */
+    .action-buttons-bottom {
+        margin-top: 3rem; /* Marge supérieure pour espacer des sections précédentes. */
+        padding-bottom: 1rem; /* Espacement en bas de page. */
+    }
+</style>
+{% endblock %}
+
+
+{% block content %} {# Bloc principal où le contenu de la page est inséré. #}
+<div class="container mt-5 film-detail-page"> {# Conteneur Bootstrap avec marge supérieure et classe spécifique. #}
+    <div class="row"> {# Ligne Bootstrap pour la disposition en colonnes. #}
+        <!-- Colonne de l'affiche à gauche -->
+        <div class="col-md-4 text-center text-md-left mb-4 mb-md-0"> {# Colonne pour l'affiche, prend 4/12 de la largeur sur écrans moyens et plus. #}
+            {# Affiche le poster du film, ou une image par défaut si l'URL n'est pas disponible. #}
+            <img src="{{ film.poster_url or url_for('static', filename='images/default_poster.jpg') }}" 
+                 class="poster img-fluid rounded"> {# Classes pour styliser l'image: responsive, coins arrondis, et la classe .poster définie ci-dessus. #}
+        </div>
+
+        <!-- Colonne des informations du film à droite -->
+        <div class="col-md-8"> {# Colonne pour les informations, prend 8/12 de la largeur. #}
+            <h1 class="title">{{ film['name'] }}</h1> {# Titre du film, utilisant la classe .title stylisée ci-dessus. #}
+            
+            <div class="director"> {# Section pour le réalisateur. #}
+                Réalisé par : 
+                {% if film.get('director') and film.director.get('name') %} {# Vérifie si les informations du réalisateur existent. #}
+                    {% if film.director.get('name_id') %}  {# Si un ID est disponible pour le réalisateur, crée un lien vers sa filmographie. #}
+                        <a href="{{ url_for('films_par_personne_id', person_id=film.director.name_id) }}" class="director-link">{{ film.director.name }}</a>
+                    {% else %} {# Sinon, affiche simplement le nom. #}
+                        <strong>{{ film.director.name }}</strong>
+                    {% endif %}
+                {% else %} {# Si aucune information sur le réalisateur. #}
+                    <span class="text-muted">Inconnu</span>
+                {% endif %}
+            </div>
+
+            <div class="film-meta-info mt-3"> {# Conteneur pour les méta-informations (genre, année, durée, etc.). #}
+                <p><span class="info-label">Genre(s) :</span> {{ film.genre|join(', ') if film.genre else 'N/A' }}</p> {# Affiche les genres, joints par une virgule si c'est une liste. #}
+                <p><span class="info-label">Année :</span> {{ film.year or 'N/A' }}</p> {# Affiche l'année. #}
+                {# Assurer que runtime est affiché correctement (supposant que c'est un int de minutes) #}
+                <p><span class="info-label">Durée :</span> {{ film.runtime ~ " min" if film.runtime else 'N/A' }}</p> {# Affiche la durée en minutes. #}
+                <p><span class="info-label">Certification :</span> {{ film.certificate or 'N/A' }}</p> {# Affiche la certification (classification). #}
+            </div>
+            
+            <div class="rating mt-4"> {# Section pour l'évaluation du film. #}
+                <h5>Évaluation</h5> {# Titre de la sous-section. #}
+                <div class="stars d-flex align-items-center"> {# Conteneur pour les étoiles et la note numérique. #}
+                    {% if film.ratingValue is not none %} {# Vérifie si une note existe. #}
+                        {% set rating_val = film.ratingValue %} {# Stocke la note. #}
+                        {% if rating_val > 0 %} {# Si la note est positive. #}
+                            {% for i in range((rating_val/2)|round|int) %} {# Boucle pour afficher les étoiles (note / 2 pour une échelle de 5 étoiles). #}
+                                <span class="text-warning star">⭐</span> {# Affiche une étoile. #}
+                            {% endfor %}
+                            <span class="ml-2" style="font-size: 1.1em;"><strong>{{ "%.1f"|format(rating_val) }}/10</strong></span> {# Affiche la note numérique formatée sur 10. #}
+                        {% else %} {# Si la note n'est pas positive (ou 0). #}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    {% else %} {# Si aucune note n'est disponible. #}
+                        <span class="text-muted">N/A</span>
+                    {% endif %}
+                </div>
+                <div class="votes mt-1">  {# Affiche le nombre de votes. #}
+                    {{ film.ratingCount|int(default=0) }} votes
+                </div>
+            </div>
+        </div>
+    </div> 
+
+    <div class="row mt-4"> {# Nouvelle ligne pour le résumé et le casting. #}
+        <div class="col-md-12"> {# Colonne prenant toute la largeur. #}
+            <div class="resume"> {# Section du résumé. #}
+                <h5>Résumé</h5>
+                {# Assurez-vous que film.summary_text est bien un paragraphe ou une chaîne simple #}
+                <p>{{ film.summary_text or 'Résumé non disponible.' }}</p> {# Affiche le résumé, ou un message par défaut. #}
+            </div>
+
+            <div class="casting mt-4"> {# Section du casting. #}
+                <h5>Casting Principal</h5>
+                {% if film.cast and film.cast|length > 0 %} {# Vérifie si des informations sur le casting existent. #}
+                    <ul class="list-unstyled"> {# Liste non ordonnée sans puces par défaut. #}
+                        {% for actor in film.cast[:12] %}  {# Boucle sur les 12 premiers acteurs du casting. #}
+                            <li>
+                                {# Lien vers la filmographie de l'acteur. #}
+                                <a href="{{ url_for('films_par_personne_id', person_id=actor.name_id) }}" class="actor-link">
+                                    {{ actor.name }}
+                                </a>
+                                {% if actor.role %} {# Si le rôle de l'acteur est spécifié. #}
+                                    <span class="text-muted"> ({{ actor.role }})</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %} {# Si aucune information sur le casting. #}
+                    <p class="text-muted">Information sur le casting non disponible.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# --- NOUVEAU BLOC POUR LES BOUTONS D'ACTION EN BAS --- #}
+    <div class="row"> {# Ligne pour les boutons d'action. #}
+        <div class="col-md-12 text-center action-buttons-bottom"> {# Colonne centrée pour les boutons. #}
+            {# Bouton pour retourner à la page précédente dans l'historique du navigateur. #}
+            <button onclick="goBack()" class="btn btn-outline-violet">
+                <i class="bi bi-arrow-left-circle"></i> Page Précédente
+            </button>
+            {# Bouton pour retourner à la page d'accueil. #}
+            <a href="{{ url_for('accueil') }}" class="btn btn-primary ml-2">
+                <i class="bi bi-house-door-fill"></i> Retour à l'Accueil
+            </a>
+        </div>
+    </div>
+    {# --- FIN NOUVEAU BLOC --- #}
+
+</div>
+{% endblock %}
+
+{% block scripts_extra %} {# Bloc pour ajouter des scripts JavaScript spécifiques à cette page. #}
+    {# Styles déplacés dans head_extra #}
+    <script>
+        // Fonction JavaScript pour revenir à la page précédente.
+        function goBack() {
+            // Vérifier s'il y a un historique de navigation pour cette fenêtre/onglet
+            if (window.history.length > 1) { // Si l'historique contient plus que la page actuelle.
+                window.history.back(); // Revient en arrière.
+            } else {
+                // S'il n'y a pas d'historique (ex: page ouverte dans un nouvel onglet directement),
+                // rediriger vers la page d'accueil comme fallback.
+                window.location.href = "{{ url_for('accueil') }}"; // Redirige vers l'accueil.
+            }
+        }
+    </script>
+{% endblock %}
